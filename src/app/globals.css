@@ -894,6 +894,38 @@ html[data-theme="light"] .tillu-breadcrumb-current {
   color: #54238a;
 }
 
+.tillu-solution-title {
+  color: #f7f4fc;
+}
+
+.group:hover .tillu-solution-title {
+  color: #f0dca9;
+}
+
+.tillu-solution-desc {
+  color: #b8b6c8;
+}
+
+.group:hover .tillu-solution-desc {
+  color: #f7f4fc;
+}
+
+html[data-theme="light"] .tillu-solution-title {
+  color: #211137 !important;
+}
+
+html[data-theme="light"] .group:hover .tillu-solution-title {
+  color: #54238a !important;
+}
+
+html[data-theme="light"] .tillu-solution-desc {
+  color: #655b75 !important;
+}
+
+html[data-theme="light"] .group:hover .tillu-solution-desc {
+  color: #211137 !important;
+}
+
 html[data-theme="light"] main .text-\[\#D8B978\]:not(.tillu-preserve-dark *) {
   color: #a77d36;
 }

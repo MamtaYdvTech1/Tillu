@@ -64,77 +64,97 @@ export function IndustrySolutionsSection() {
     <section className="tillu-bg-industry py-10 md:py-14">
       <div className="mx-auto max-w-[1160px] px-4 sm:px-6 lg:px-8">
         {/* Luxury Royal Purple & Midnight Indigo Symmetrical Dome */}
-        <CursorSpotlight color="rgba(216, 185, 120, 0.1)" radius={460}>
-          <div className="relative isolate overflow-hidden px-6 pt-20 pb-16 sm:px-12 sm:pt-24 sm:pb-20 md:px-16">
+        <CursorSpotlight color="rgba(216, 185, 120, 0.14)" radius={480}>
+          <div className="relative isolate overflow-hidden rounded-t-[44px] sm:rounded-t-[96px] md:rounded-t-[132px] rounded-b-3xl border border-[#C9A7FF]/20 px-5 pt-16 pb-14 sm:px-10 sm:pt-24 sm:pb-20 md:px-14">
             <div
               aria-hidden="true"
-              className="tillu-fine-grid pointer-events-none absolute inset-0 z-[1] opacity-90 [mask-image:radial-gradient(ellipse_90%_86%_at_50%_48%,black_46%,transparent_100%)]"
+              className="tillu-fine-grid pointer-events-none absolute inset-0 z-[1] opacity-95 [mask-image:radial-gradient(ellipse_92%_88%_at_50%_46%,black_48%,transparent_100%)]"
             />
             <svg
               aria-hidden="true"
               viewBox="0 0 1160 780"
-              preserveAspectRatio="none"
+              preserveAspectRatio="xMidYMin slice"
               className="pointer-events-none absolute inset-0 h-full w-full"
             >
               <defs>
                 <linearGradient id="tillu-outer-dome" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" style={{ stopColor: "var(--tillu-dome-stop1, #32105E)" }} stopOpacity="0.62" />
-                  <stop offset="45%" style={{ stopColor: "var(--tillu-dome-stop2, #210B42)" }} stopOpacity="0.58" />
-                  <stop offset="85%" style={{ stopColor: "var(--tillu-dome-stop3, #10102D)" }} stopOpacity="0.48" />
-                  <stop offset="100%" style={{ stopColor: "var(--tillu-dome-stop4, #08091F)" }} stopOpacity="0.25" />
+                  <stop offset="0%" style={{ stopColor: "var(--tillu-dome-stop1, #32105E)" }} stopOpacity="0.72" />
+                  <stop offset="45%" style={{ stopColor: "var(--tillu-dome-stop2, #210B42)" }} stopOpacity="0.64" />
+                  <stop offset="85%" style={{ stopColor: "var(--tillu-dome-stop3, #10102D)" }} stopOpacity="0.52" />
+                  <stop offset="100%" style={{ stopColor: "var(--tillu-dome-stop4, #08091F)" }} stopOpacity="0.28" />
                 </linearGradient>
                 <linearGradient id="tillu-inner-arc" x1="0.15" y1="0" x2="0.85" y2="1">
-                  <stop offset="0%" style={{ stopColor: "var(--tillu-arc-stop1, #54238A)" }} stopOpacity="0.22" />
-                  <stop offset="55%" style={{ stopColor: "var(--tillu-arc-stop2, #8060C9)" }} stopOpacity="0.1" />
+                  <stop offset="0%" style={{ stopColor: "var(--tillu-arc-stop1, #54238A)" }} stopOpacity="0.26" />
+                  <stop offset="55%" style={{ stopColor: "var(--tillu-arc-stop2, #8060C9)" }} stopOpacity="0.12" />
                   <stop offset="100%" stopColor="#08091F" stopOpacity="0" />
                 </linearGradient>
                 <linearGradient id="tillu-dome-rim" x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0%" stopColor="#D8B978" stopOpacity="0.18" />
-                  <stop offset="50%" stopColor="#BBA6EF" stopOpacity="0.55" />
-                  <stop offset="100%" stopColor="#D8B978" stopOpacity="0.18" />
+                  <stop offset="0%" stopColor="#D8B978" stopOpacity="0.16" />
+                  <stop offset="50%" stopColor="#BBA6EF" stopOpacity="0.62" />
+                  <stop offset="100%" stopColor="#D8B978" stopOpacity="0.16" />
                 </linearGradient>
+                <radialGradient id="tillu-dome-apex" cx="50%" cy="18%" r="55%">
+                  <stop offset="0%" stopColor="#BBA6EF" stopOpacity="0.22" />
+                  <stop offset="52%" stopColor="#D8B978" stopOpacity="0.08" />
+                  <stop offset="100%" stopColor="#08091F" stopOpacity="0" />
+                </radialGradient>
                 <clipPath id="tillu-dome-clip">
                   <path d="M0,128 Q580,-52 1160,128 L1160,780 L0,780 Z" />
                 </clipPath>
               </defs>
 
-              {/* Outer sharp-cornered symmetrical dome */}
+              {/* Outer symmetrical architectural dome */}
               <path
                 d="M0,128 Q580,-52 1160,128 L1160,780 L0,780 Z"
                 fill="url(#tillu-outer-dome)"
               />
 
-              {/* Subtle gold-lavender top arch rim */}
+              {/* Soft apex radial illumination */}
+              <rect x="0" y="0" width="1160" height="780" fill="url(#tillu-dome-apex)" clipPath="url(#tillu-dome-clip)" />
+
+              {/* Concentric architectural dome hairline contours */}
               <path
                 d="M0,128 Q580,-52 1160,128"
                 fill="none"
                 stroke="url(#tillu-dome-rim)"
                 strokeWidth="2"
               />
+              <path
+                d="M40,210 Q580,26 1120,210"
+                fill="none"
+                stroke="url(#tillu-dome-rim)"
+                strokeOpacity="0.48"
+                strokeWidth="1.25"
+              />
+              <path
+                d="M110,320 Q580,152 1050,320"
+                fill="none"
+                stroke="url(#tillu-dome-rim)"
+                strokeOpacity="0.28"
+                strokeWidth="1"
+              />
 
-              {/* Animated Circuitry Signal Paths */}
+              {/* Smooth flowing solid architectural horizon ribbons */}
               <motion.path
-                d="M80,240 L260,240 L310,190 L520,190"
+                d="M-40,560 Q320,380 620,470 T1200,410"
                 fill="none"
                 stroke="#D8B978"
-                strokeOpacity="0.22"
-                strokeWidth="1.4"
-                strokeDasharray="18 14"
-                animate={prefersReduced ? undefined : { strokeDashoffset: [0, -64] }}
-                transition={{ duration: 4.5, repeat: Infinity, ease: "linear" }}
+                strokeOpacity="0.18"
+                strokeWidth="1.35"
+                animate={prefersReduced ? undefined : { opacity: [0.16, 0.34, 0.16] }}
+                transition={{ duration: 5.5, repeat: Infinity, ease: "easeInOut" }}
               />
               <motion.path
-                d="M1080,320 L920,320 L870,370 L680,370"
+                d="M-40,630 Q400,470 740,545 T1200,490"
                 fill="none"
                 stroke="#BBA6EF"
-                strokeOpacity="0.22"
-                strokeWidth="1.4"
-                strokeDasharray="16 14"
-                animate={prefersReduced ? undefined : { strokeDashoffset: [0, 60] }}
-                transition={{ duration: 5.2, repeat: Infinity, ease: "linear" }}
+                strokeOpacity="0.2"
+                strokeWidth="1.2"
+                animate={prefersReduced ? undefined : { opacity: [0.14, 0.32, 0.14] }}
+                transition={{ duration: 6.4, delay: 0.8, repeat: Infinity, ease: "easeInOut" }}
               />
 
-              {/* Inner layered sweeping arc */}
+              {/* Inner layered sweeping volumetric arc */}
               <motion.path
                 d="M115,780 Q320,210 925,138 L925,780 Z"
                 fill="url(#tillu-inner-arc)"
@@ -280,10 +300,10 @@ export function IndustrySolutionsSection() {
                                 <Icon className="h-5 w-5" />
                               </span>
                             </GentlePulse>
-                            <h3 className="mt-4 font-heading text-[15px] sm:text-base font-bold leading-snug text-[#F7F4FC] break-words transition-colors group-hover:text-[#F0DCA9]">
+                            <h3 className="tillu-solution-title mt-4 font-heading text-[15px] sm:text-base font-bold leading-snug break-words transition-colors">
                               {card.title}
                             </h3>
-                            <p className="mt-2.5 text-xs sm:text-[13px] leading-relaxed text-[#B8B6C8] transition-colors group-hover:text-[#F7F4FC]">
+                            <p className="tillu-solution-desc mt-2.5 text-xs sm:text-[13px] leading-relaxed transition-colors">
                               {card.description}
                             </p>
                           </Link>

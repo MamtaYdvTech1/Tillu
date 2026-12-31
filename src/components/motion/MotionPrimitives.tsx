@@ -28,22 +28,10 @@ function canObserveViewport() {
 }
 
 const PARTICLE_SPECS = [
-  { left: "4%", top: "14%", size: 4, duration: 7.2, delay: 0.1, tone: "purple" },
-  { left: "10%", top: "44%", size: 3, duration: 6.1, delay: 0.5, tone: "gold" },
-  { left: "14%", top: "72%", size: 5, duration: 8.4, delay: 0.8, tone: "lavender" },
-  { left: "21%", top: "24%", size: 3, duration: 6.4, delay: 1.2, tone: "gold" },
-  { left: "28%", top: "62%", size: 4, duration: 7.1, delay: 0.3, tone: "lavender" },
-  { left: "34%", top: "82%", size: 5, duration: 7.8, delay: 0.4, tone: "purple" },
-  { left: "42%", top: "14%", size: 4, duration: 6.9, delay: 1.6, tone: "gold" },
-  { left: "49%", top: "38%", size: 3, duration: 5.8, delay: 0.7, tone: "lavender" },
-  { left: "56%", top: "76%", size: 4, duration: 7.5, delay: 0.9, tone: "gold" },
-  { left: "63%", top: "20%", size: 5, duration: 8.1, delay: 0.5, tone: "purple" },
-  { left: "70%", top: "54%", size: 3, duration: 6.6, delay: 1.4, tone: "gold" },
-  { left: "77%", top: "66%", size: 3, duration: 6.2, delay: 1.9, tone: "lavender" },
-  { left: "83%", top: "18%", size: 4, duration: 7.0, delay: 1.1, tone: "gold" },
-  { left: "89%", top: "48%", size: 5, duration: 7.9, delay: 0.6, tone: "purple" },
-  { left: "93%", top: "78%", size: 5, duration: 8.6, delay: 0.3, tone: "gold" },
-  { left: "96%", top: "28%", size: 3, duration: 6.5, delay: 1.5, tone: "lavender" },
+  { left: "6%", top: "12%", size: 120, duration: 9.2, delay: 0.1, tone: "purple" },
+  { left: "72%", top: "18%", size: 140, duration: 10.4, delay: 0.6, tone: "gold" },
+  { left: "16%", top: "68%", size: 130, duration: 11.1, delay: 0.8, tone: "lavender" },
+  { left: "78%", top: "72%", size: 150, duration: 10.8, delay: 0.4, tone: "purple" },
 ] as const;
 
 export function FloatingParticles({
@@ -64,17 +52,17 @@ export function FloatingParticles({
         const background =
           theme === "dark"
             ? p.tone === "gold"
-              ? "radial-gradient(circle, rgba(243,213,138,0.96) 0%, rgba(214,179,106,0.35) 45%, rgba(214,179,106,0) 78%)"
+              ? "radial-gradient(circle, rgba(243,213,138,0.22) 0%, rgba(214,179,106,0.06) 45%, rgba(214,179,106,0) 74%)"
               : p.tone === "lavender"
-                ? "radial-gradient(circle, rgba(234,213,255,0.92) 0%, rgba(201,167,255,0.35) 45%, rgba(201,167,255,0) 78%)"
-                : "radial-gradient(circle, rgba(168,85,247,0.88) 0%, rgba(168,85,247,0) 76%)"
+                ? "radial-gradient(circle, rgba(234,213,255,0.2) 0%, rgba(201,167,255,0.06) 45%, rgba(201,167,255,0) 74%)"
+                : "radial-gradient(circle, rgba(168,85,247,0.2) 0%, rgba(168,85,247,0) 74%)"
             : p.tone === "gold"
-              ? "radial-gradient(circle, rgba(214,179,106,0.85) 0%, rgba(214,179,106,0) 76%)"
+              ? "radial-gradient(circle, rgba(214,179,106,0.16) 0%, rgba(214,179,106,0) 74%)"
               : p.tone === "purple"
-                ? "radial-gradient(circle, rgba(107,63,160,0.75) 0%, rgba(107,63,160,0) 76%)"
-                : "radial-gradient(circle, rgba(139,92,246,0.72) 0%, rgba(139,92,246,0) 76%)";
+                ? "radial-gradient(circle, rgba(107,63,160,0.14) 0%, rgba(107,63,160,0) 74%)"
+                : "radial-gradient(circle, rgba(139,92,246,0.14) 0%, rgba(139,92,246,0) 74%)";
 
-        const responsiveClass = idx >= 7 ? "hidden sm:block" : "";
+        const responsiveClass = idx >= 2 ? "hidden sm:block" : "";
 
         return (
           <motion.span
@@ -82,18 +70,18 @@ export function FloatingParticles({
             style={{
               left: p.left,
               top: p.top,
-              width: p.size * 2,
-              height: p.size * 2,
+              width: p.size,
+              height: p.size,
               background,
             }}
             animate={
               prefersReduced
                 ? undefined
                 : {
-                  y: [0, -20, 4, 0],
-                  x: [0, idx % 2 === 0 ? 12 : -12, 0],
-                  opacity: theme === "dark" ? [0.25, 0.9, 0.35, 0.25] : [0.2, 0.72, 0.25, 0.2],
-                  scale: [0.85, 1.25, 0.95, 0.85],
+                  y: [0, -18, 6, 0],
+                  x: [0, idx % 2 === 0 ? 14 : -14, 0],
+                  opacity: theme === "dark" ? [0.45, 0.85, 0.5, 0.45] : [0.35, 0.72, 0.4, 0.35],
+                  scale: [0.92, 1.12, 0.96, 0.92],
                 }
             }
             transition={{
@@ -102,7 +90,7 @@ export function FloatingParticles({
               repeat: Infinity,
               ease: "easeInOut",
             }}
-            className={`absolute rounded-full will-change-transform ${responsiveClass}`}
+            className={`absolute rounded-full blur-2xl will-change-transform ${responsiveClass}`}
           />
         );
       })}
@@ -117,8 +105,8 @@ export function AmbientOrbitRings({
   theme?: "light" | "dark";
   className?: string;
 }) {
-  const outerStroke = theme === "dark" ? "rgba(201, 167, 255, 0.22)" : "rgba(159, 117, 214, 0.14)";
-  const innerStroke = theme === "dark" ? "rgba(214, 179, 106, 0.2)" : "rgba(107, 63, 160, 0.12)";
+  const outerStroke = theme === "dark" ? "rgba(201, 167, 255, 0.18)" : "rgba(107, 63, 160, 0.12)";
+  const innerStroke = theme === "dark" ? "rgba(214, 179, 106, 0.16)" : "rgba(167, 125, 54, 0.12)";
 
   return (
     <svg
@@ -132,8 +120,7 @@ export function AmbientOrbitRings({
         cy="160"
         r="142"
         stroke={outerStroke}
-        strokeWidth="1.25"
-        strokeDasharray="8 12"
+        strokeWidth="1"
       />
       <circle
         cx="160"
@@ -141,7 +128,6 @@ export function AmbientOrbitRings({
         r="102"
         stroke={innerStroke}
         strokeWidth="1"
-        strokeDasharray="4 10"
       />
     </svg>
   );

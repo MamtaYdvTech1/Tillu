@@ -129,16 +129,14 @@ export function OrbitalShowcaseWidget() {
             transform="rotate(-26 180 180)"
             fill="none"
             stroke="url(#orb-gold-trail)"
-            strokeWidth="1.5"
+            strokeWidth="1.4"
           />
-          <circle cx="326" cy="180" r="4" fill="#F0DCA9" />
-          <circle cx="66" cy="272" r="2.8" fill="#F7F4FC" />
         </svg>
 
         <svg
           viewBox="0 0 360 360"
           aria-hidden="true"
-          className="orbital-spin-reverse pointer-events-none absolute inset-0 h-full w-full opacity-80"
+          className="orbital-spin-reverse pointer-events-none absolute inset-0 h-full w-full opacity-75"
         >
           <ellipse
             cx="180"
@@ -148,12 +146,9 @@ export function OrbitalShowcaseWidget() {
             transform="rotate(32 180 180)"
             fill="none"
             stroke="#BBA6EF"
-            strokeOpacity="0.42"
-            strokeWidth="1.2"
-            strokeDasharray="5 6"
+            strokeOpacity="0.32"
+            strokeWidth="1.15"
           />
-          <circle cx="298" cy="112" r="3.5" fill="#BBA6EF" />
-          <circle cx="82" cy="252" r="3.5" fill="#D8B978" />
         </svg>
 
         {/* Outer Orbit Ring (Clockwise 360° continuous rotation) */}
@@ -205,7 +200,7 @@ export function OrbitalShowcaseWidget() {
               ? undefined
               : { duration: INNER_DURATION, repeat: Infinity, ease: "linear" }
           }
-          className="absolute inset-[54px] rounded-full border border-dashed border-[#D8B978]/35"
+          className="absolute inset-[54px] rounded-full border border-[#D8B978]/30 shadow-[inset_0_0_20px_rgba(216,185,120,0.08)]"
         >
           {INNER_ORBIT_ITEMS.map(({ id, label, positionClass, sphereClass, Icon }) => (
             <div key={id} className={`absolute ${positionClass} z-20`}>
@@ -252,7 +247,7 @@ export function OrbitalShowcaseWidget() {
                   ? undefined
                   : { duration: 9, repeat: Infinity, ease: "linear" }
               }
-              className="absolute -inset-2 rounded-full border border-dashed border-[#F0DCA9]/50"
+              className="absolute -inset-2 rounded-full border border-transparent border-t-[#F0DCA9]/70 border-b-[#BBA6EF]/40"
             />
             <Box className="mr-1 h-4.5 w-4.5 sm:h-5 sm:w-5 stroke-[2.4]" aria-hidden="true" />
             <span>3D</span>
