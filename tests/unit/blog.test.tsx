@@ -1,7 +1,16 @@
 import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import BlogPage from "@/app/(marketing)/blog/page";
 import BlogPostPage from "@/app/(marketing)/blog/[slug]/page";
+
+vi.mock("@/lib/db/prisma", () => ({
+  prisma: {
+    blogPost: {
+      findMany: vi.fn().mockRejectedValue(new Error("unit-test offline fixture")),
+      findFirst: vi.fn().mockRejectedValue(new Error("unit-test offline fixture")),
+    },
+  },
+}));
 
 afterEach(() => {
   cleanup();
