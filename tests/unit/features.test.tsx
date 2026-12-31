@@ -1,6 +1,20 @@
 import { describe, expect, it } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { FeaturesShowcaseClient } from "@/components/features/FeaturesShowcaseClient";
+import { OrbitalShowcaseWidget } from "@/components/features/OrbitalShowcaseWidget";
+
+describe("OrbitalShowcaseWidget", () => {
+  it("renders orbiting feature controls and updates the active spotlight label on focus/hover", () => {
+    render(<OrbitalShowcaseWidget />);
+    expect(screen.getByText("Interactive 3D Event Suite")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Live HD Broadcasts" }));
+    expect(screen.getByText("Live HD Broadcasts")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Dynamic Event Agenda" }));
+    expect(screen.getByText("Dynamic Event Agenda")).toBeInTheDocument();
+  });
+});
 
 describe("Tillu Features Page Interactive Showcase", () => {
   it("switches across all 7 feature tabs and renders each section mockup cleanly", () => {

@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { motion, useReducedMotion } from "framer-motion";
-import { Check, ChevronDown } from "lucide-react";
+import { motion } from "framer-motion";
+import { Check } from "lucide-react";
 import { REQUEST_DEMO_URL } from "@/config/site";
 import {
   AnimatedGlow,
@@ -38,7 +38,6 @@ const HERO_WORDS = [
 
 export function HeroSection() {
   const videoRef = useRef<HTMLVideoElement>(null);
-  const prefersReduced = useReducedMotion();
 
   useEffect(() => {
     const video = videoRef.current;
@@ -169,18 +168,6 @@ export function HeroSection() {
                   </TiltCard>
                 </GentleFloat>
               </ParallaxFrame>
-            </motion.div>
-          </div>
-
-          {/* Animated Scroll Cue */}
-          <div className="mt-10 hidden sm:flex justify-center" aria-hidden="true">
-            <motion.div
-              animate={prefersReduced ? undefined : { y: [0, 7, 0] }}
-              transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
-              className="tillu-scroll-cue inline-flex items-center gap-1.5 rounded-full border border-[#D8B978]/25 bg-[#08091F]/80 px-3.5 py-1 text-[11px] font-mono-label text-[#D8B978]"
-            >
-              <span>SCROLL TO EXPLORE</span>
-              <ChevronDown className="h-3.5 w-3.5" />
             </motion.div>
           </div>
         </div>
