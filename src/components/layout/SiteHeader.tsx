@@ -16,7 +16,7 @@ export function SiteHeader() {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
   const { data: session } = useSession();
-  const { theme, setTheme } = useTheme();
+  const { theme, toggleTheme } = useTheme();
   const isLight = theme === "light";
 
   const isAdminOrOrg =
@@ -95,47 +95,27 @@ export function SiteHeader() {
           </nav>
 
           <div className="flex items-center gap-3 pl-1">
-            <div
-              role="group"
-              aria-label="Theme switcher"
-              className={cn(
-                "inline-flex items-center gap-0.5 rounded-full border p-1 transition-colors duration-200",
-                isLight
-                  ? "border-[#E5DCEC] bg-[#FFFFFF] shadow-xs"
-                  : "border-[#D8B978]/30 bg-[#10102D]/90 shadow-[0_0_16px_rgba(112,65,190,0.22)]"
-              )}
-            >
+            <MagneticButton strength={4} hoverScale={1.08}>
               <button
                 type="button"
-                onClick={() => setTheme("light")}
-                aria-label="Switch to light mode"
+                onClick={toggleTheme}
+                aria-label={isLight ? "Switch to dark mode" : "Switch to light mode"}
                 aria-pressed={isLight}
-                title="Light Mode"
+                title={isLight ? "Light Mode — Switch to Dark Mode" : "Dark Mode — Switch to Light Mode"}
                 className={cn(
-                  "inline-flex h-8 w-8 items-center justify-center rounded-full transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D8B978]",
+                  "inline-flex h-10 w-10 items-center justify-center rounded-full border transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D8B978]",
                   isLight
-                    ? "bg-gradient-to-br from-[#F0DCA9] via-[#D8B978] to-[#AA874B] text-[#08091F] shadow-xs"
-                    : "text-[#B8B6C8] hover:text-[#F0DCA9]"
+                    ? "border-[#E5DCEC] bg-[#FFFFFF] text-[#54238A] hover:bg-[#EEE8F8] shadow-xs"
+                    : "border-[#D8B978]/30 bg-[#10102D]/85 text-[#D8B978] hover:border-[#D8B978]/70 hover:bg-[#32105E] shadow-[0_0_16px_rgba(112,65,190,0.22)]"
                 )}
               >
-                <Sun className="h-4 w-4" aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                onClick={() => setTheme("dark")}
-                aria-label="Switch to dark mode"
-                aria-pressed={!isLight}
-                title="Dark Mode"
-                className={cn(
-                  "inline-flex h-8 w-8 items-center justify-center rounded-full transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D8B978]",
-                  !isLight
-                    ? "bg-gradient-to-br from-[#8060C9] via-[#54238A] to-[#210B42] text-[#F0DCA9] shadow-xs"
-                    : "text-[#655B75] hover:text-[#54238A]"
+                {isLight ? (
+                  <Sun className="h-[18px] w-[18px]" aria-hidden="true" />
+                ) : (
+                  <Moon className="h-[18px] w-[18px]" aria-hidden="true" />
                 )}
-              >
-                <Moon className="h-4 w-4" aria-hidden="true" />
               </button>
-            </div>
+            </MagneticButton>
             {session?.user && (
               <MagneticButton strength={4} hoverScale={1.03}>
                 <Link
@@ -174,47 +154,25 @@ export function SiteHeader() {
 
         {/* Mobile/Tablet Theme Toggle + Hamburger Button */}
         <div className="lg:hidden flex items-center gap-2">
-          <div
-            role="group"
-            aria-label="Theme switcher"
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={isLight ? "Switch to dark mode" : "Switch to light mode"}
+            aria-pressed={isLight}
+            title={isLight ? "Light Mode — Switch to Dark Mode" : "Dark Mode — Switch to Light Mode"}
             className={cn(
-              "inline-flex items-center gap-0.5 rounded-full border p-0.5 transition-colors",
+              "inline-flex h-10 w-10 items-center justify-center rounded-full border transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D8B978]",
               isLight
-                ? "border-[#E5DCEC] bg-white"
-                : "border-[#D8B978]/30 bg-[#10102D]/90"
+                ? "border-[#E5DCEC] bg-white text-[#54238A]"
+                : "border-[#D8B978]/30 bg-[#10102D]/85 text-[#D8B978]"
             )}
           >
-            <button
-              type="button"
-              onClick={() => setTheme("light")}
-              aria-label="Switch to light mode"
-              aria-pressed={isLight}
-              title="Light Mode"
-              className={cn(
-                "inline-flex h-8 w-8 items-center justify-center rounded-full transition-all cursor-pointer",
-                isLight
-                  ? "bg-gradient-to-br from-[#F0DCA9] to-[#D8B978] text-[#08091F]"
-                  : "text-[#B8B6C8]"
-              )}
-            >
-              <Sun className="h-3.5 w-3.5" aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              onClick={() => setTheme("dark")}
-              aria-label="Switch to dark mode"
-              aria-pressed={!isLight}
-              title="Dark Mode"
-              className={cn(
-                "inline-flex h-8 w-8 items-center justify-center rounded-full transition-all cursor-pointer",
-                !isLight
-                  ? "bg-gradient-to-br from-[#8060C9] to-[#32105E] text-[#F0DCA9]"
-                  : "text-[#655B75]"
-              )}
-            >
-              <Moon className="h-3.5 w-3.5" aria-hidden="true" />
-            </button>
-          </div>
+            {isLight ? (
+              <Sun className="h-[18px] w-[18px]" aria-hidden="true" />
+            ) : (
+              <Moon className="h-[18px] w-[18px]" aria-hidden="true" />
+            )}
+          </button>
 
           <motion.button
             type="button"

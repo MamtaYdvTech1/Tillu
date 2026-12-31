@@ -103,7 +103,8 @@ test.describe("Enterprise Security, Admin Control Center & End-to-End Audit", ()
     await page.getByRole("button", { name: /^Sign In$/i }).click();
     await page.waitForURL((url) => url.pathname === "/events" || url.pathname === "/dashboard");
 
-    await page.goto("/dashboard");
+    await page.goto("/admin");
+    await page.waitForURL((url) => url.pathname === "/dashboard");
     await expect(page.getByRole("heading", { name: "Platform Overview" })).toBeVisible();
     await expect(page.getByText("Total Website Visitors")).toBeVisible({ timeout: 10_000 });
 

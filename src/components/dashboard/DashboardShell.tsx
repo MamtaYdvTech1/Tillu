@@ -81,7 +81,7 @@ export function DashboardShell({
 }) {
   const pathname = usePathname();
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const { theme, setTheme } = useTheme();
+  const { theme, toggleTheme } = useTheme();
   const isDark = theme === "dark";
 
   const [notifOpen, setNotifOpen] = useState(false);
@@ -372,47 +372,25 @@ export function DashboardShell({
               )}
             </div>
 
-            <div
-              role="group"
-              aria-label="Theme switcher"
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+              aria-pressed={isDark}
+              title={isDark ? "Dark Mode — Switch to Light Mode" : "Light Mode — Switch to Dark Mode"}
               className={cn(
-                "inline-flex items-center gap-0.5 rounded-full border p-0.5 transition-colors",
+                "inline-flex h-9 w-9 items-center justify-center rounded-full border transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D8B978]",
                 isDark
-                  ? "border-[#D8B978]/35 bg-[#10102D]"
-                  : "border-[#DFD6EE] bg-[#F8F7FA]"
+                  ? "border-[#D8B978]/35 bg-[#210B42] text-[#D8B978] hover:bg-[#32105E]"
+                  : "border-[#DFD6EE] bg-[#F8F7FA] text-[#351064] hover:bg-[#EAD5FF]/50"
               )}
             >
-              <button
-                type="button"
-                onClick={() => setTheme("light")}
-                aria-label="Switch to light mode"
-                aria-pressed={!isDark}
-                title="Light Mode"
-                className={cn(
-                  "inline-flex h-7 w-7 items-center justify-center rounded-full transition-all cursor-pointer",
-                  !isDark
-                    ? "bg-gradient-to-br from-[#F0DCA9] to-[#D8B978] text-[#08091F] shadow-xs"
-                    : "text-[#B8B6C8] hover:text-[#F0DCA9]"
-                )}
-              >
-                <Sun className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                onClick={() => setTheme("dark")}
-                aria-label="Switch to dark mode"
-                aria-pressed={isDark}
-                title="Dark Mode"
-                className={cn(
-                  "inline-flex h-7 w-7 items-center justify-center rounded-full transition-all cursor-pointer",
-                  isDark
-                    ? "bg-gradient-to-br from-[#8060C9] to-[#32105E] text-[#F0DCA9] shadow-xs"
-                    : "text-[#655B75] hover:text-[#351064]"
-                )}
-              >
-                <Moon className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
-            </div>
+              {isDark ? (
+                <Moon className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <Sun className="h-4 w-4" aria-hidden="true" />
+              )}
+            </button>
 
             <Link
               href="/events"
