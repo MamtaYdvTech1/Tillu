@@ -58,6 +58,9 @@ describe("Tillu Features Page Interactive Showcase", () => {
     expect(screen.getByRole("heading", { name: "Easy Navigation" })).toBeInTheDocument();
     expect(screen.getByText("Registration form")).toBeInTheDocument();
 
+    fireEvent.click(screen.getByRole("button", { name: "Previous feature" }));
+    expect(screen.getByRole("heading", { name: "Voice & Video Call" })).toBeInTheDocument();
+
     expect(
       screen.getByRole("heading", {
         name: "Create a Virtual Event in just a few clicks!",
