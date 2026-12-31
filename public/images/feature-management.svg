@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" fill="none">
+  <defs>
+    <linearGradient id="bgMgmt" x1="0" y1="0" x2="640" y2="400" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F6F1FF"/>
+      <stop offset="100%" stop-color="#EAE0FA"/>
+    </linearGradient>
+    <linearGradient id="cardPurple" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#351064"/>
+      <stop offset="100%" stop-color="#20043E"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="400" rx="20" fill="url(#bgMgmt)"/>
+  <!-- Browser window -->
+  <rect x="44" y="34" width="552" height="332" rx="16" fill="#FFFFFF" stroke="#E2D6F5" stroke-width="2"/>
+  <rect x="44" y="34" width="552" height="42" rx="16" fill="#351064"/>
+  <rect x="44" y="60" width="552" height="16" fill="#351064"/>
+  <circle cx="72" cy="55" r="5" fill="#FFC400"/>
+  <circle cx="90" cy="55" r="5" fill="#EAD5FF"/>
+  <circle cx="108" cy="55" r="5" fill="#9D7AD2"/>
+  <rect x="148" y="47" width="180" height="16" rx="8" fill="#52268C"/>
+  <!-- Sidebar -->
+  <rect x="60" y="92" width="122" height="258" rx="10" fill="#F8F7FA"/>
+  <rect x="74" y="108" width="94" height="14" rx="7" fill="#351064"/>
+  <rect x="74" y="136" width="76" height="10" rx="5" fill="#C4B0E6"/>
+  <rect x="74" y="160" width="84" height="10" rx="5" fill="#D9CCF0"/>
+  <rect x="74" y="184" width="68" height="10" rx="5" fill="#D9CCF0"/>
+  <rect x="74" y="208" width="88" height="10" rx="5" fill="#D9CCF0"/>
+  <rect x="74" y="310" width="94" height="26" rx="13" fill="#FFC400"/>
+  <!-- KPI Row -->
+  <rect x="198" y="92" width="118" height="72" rx="10" fill="#F8F7FA" stroke="#EDE7F8"/>
+  <rect x="212" y="106" width="54" height="8" rx="4" fill="#8C7AA8"/>
+  <rect x="212" y="124" width="72" height="18" rx="4" fill="#351064"/>
+  <rect x="330" y="92" width="118" height="72" rx="10" fill="#F8F7FA" stroke="#EDE7F8"/>
+  <rect x="344" y="106" width="60" height="8" rx="4" fill="#8C7AA8"/>
+  <rect x="344" y="124" width="66" height="18" rx="4" fill="#351064"/>
+  <rect x="462" y="92" width="118" height="72" rx="10" fill="url(#cardPurple)"/>
+  <rect x="476" y="106" width="52" height="8" rx="4" fill="#EAD5FF"/>
+  <rect x="476" y="124" width="76" height="18" rx="4" fill="#FFC400"/>
+  <!-- Chart & Schedule -->
+  <rect x="198" y="180" width="236" height="170" rx="12" fill="#F8F7FA" stroke="#EDE7F8"/>
+  <rect x="216" y="198" width="96" height="10" rx="5" fill="#351064"/>
+  <rect x="220" y="294" width="22" height="38" rx="4" fill="#C4B0E6"/>
+  <rect x="254" y="266" width="22" height="66" rx="4" fill="#9D7AD2"/>
+  <rect x="288" y="242" width="22" height="90" rx="4" fill="#52268C"/>
+  <rect x="322" y="256" width="22" height="76" rx="4" fill="#351064"/>
+  <rect x="356" y="222" width="22" height="110" rx="4" fill="#FFC400"/>
+  <rect x="390" y="236" width="22" height="96" rx="4" fill="#351064"/>
+  <!-- Timeline Right -->
+  <rect x="448" y="180" width="132" height="170" rx="12" fill="#F8F7FA" stroke="#EDE7F8"/>
+  <rect x="462" y="198" width="84" height="10" rx="5" fill="#351064"/>
+  <rect x="462" y="222" width="104" height="28" rx="6" fill="#FFFFFF" stroke="#E2D6F5"/>
+  <circle cx="476" cy="236" r="5" fill="#FFC400"/>
+  <rect x="488" y="232" width="66" height="8" rx="4" fill="#351064"/>
+  <rect x="462" y="260" width="104" height="28" rx="6" fill="#FFFFFF" stroke="#E2D6F5"/>
+  <circle cx="476" cy="274" r="5" fill="#351064"/>
+  <rect x="488" y="270" width="58" height="8" rx="4" fill="#6F5696"/>
+  <rect x="462" y="298" width="104" height="28" rx="6" fill="#FFFFFF" stroke="#E2D6F5"/>
+  <circle cx="476" cy="312" r="5" fill="#9D7AD2"/>
+  <rect x="488" y="308" width="62" height="8" rx="4" fill="#6F5696"/>
+</svg>

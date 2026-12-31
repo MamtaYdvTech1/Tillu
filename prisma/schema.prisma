@@ -1,0 +1,834 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum RoleName {
+  SUPER_ADMIN
+  ADMIN
+  EVENT_ORGANIZER
+  EXHIBITOR
+  ATTENDEE
+}
+
+enum EventType {
+  VIRTUAL
+  IN_PERSON
+  HYBRID
+}
+
+enum EventStatus {
+  DRAFT
+  PUBLISHED
+  REGISTRATION_OPEN
+  REGISTRATION_CLOSED
+  LIVE
+  COMPLETED
+  CANCELLED
+}
+
+enum EventVisibility {
+  PUBLIC
+  UNLISTED
+  PRIVATE
+}
+
+enum RegistrationStatus {
+  PENDING
+  CONFIRMED
+  CHECKED_IN
+  CANCELLED
+  WAITLISTED
+}
+
+enum ApprovalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum ConnectionStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+}
+
+enum MeetingStatus {
+  REQUESTED
+  CONFIRMED
+  DECLINED
+  CANCELLED
+  COMPLETED
+}
+
+enum PollStatus {
+  DRAFT
+  OPEN
+  CLOSED
+}
+
+enum PlanDeploymentType {
+  HOSTED
+  SELF_MANAGED
+}
+
+enum SubscriptionStatus {
+  INCOMPLETE
+  ACTIVE
+  PAST_DUE
+  CANCELLED
+  UNCONFIGURED
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCEEDED
+  FAILED
+  REFUNDED
+}
+
+enum TokenType {
+  EMAIL_VERIFICATION
+  OTP_VERIFICATION
+  PASSWORD_RESET
+}
+
+model Role {
+  id          String   @id @default(cuid())
+  name        RoleName @unique
+  label       String
+  description String?
+  permissions Json     @default("[]")
+  users       User[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model User {
+  id               String    @id @default(cuid())
+  name             String
+  email            String    @unique
+  passwordHash     String?
+  emailVerified    DateTime?
+  image            String?
+  phone            String?
+  jobTitle         String?
+  company          String?
+  roleId           String
+  role             Role      @relation(fields: [roleId], references: [id])
+  isActive         Boolean   @default(true)
+  deletedAt        DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  accounts             Account[]
+  sessions             Session[]
+  organizedEvents      Event[]             @relation("EventOrganizer")
+  registrations        EventRegistration[]
+  attendeeProfile      AttendeeProfile?
+  exhibitors           Exhibitor[]
+  sponsors             Sponsor[]
+  pollVotes            PollVote[]
+  sentMessages         Message[]           @relation("MessageSender")
+  receivedMessages     Message[]           @relation("MessageRecipient")
+  sentConnections      Connection[]        @relation("ConnectionRequester")
+  receivedConnections  Connection[]        @relation("ConnectionAddressee")
+  requestedMeetings    Meeting[]           @relation("MeetingRequester")
+  receivedMeetings     Meeting[]           @relation("MeetingRecipient")
+  notifications        Notification[]
+  subscriptions        Subscription[]
+  payments             Payment[]
+  blogPosts            BlogPost[]
+  mediaAssets          MediaAsset[]
+  auditLogs            AuditLog[]
+  sessionAttendances   SessionAttendance[]
+  sessionQuestions     SessionQuestion[]
+  sessionFeedbacks     SessionFeedback[]
+  boothVisits          BoothVisit[]
+
+  @@index([email])
+  @@index([roleId])
+  @@index([deletedAt])
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model VerificationToken {
+  id         String    @id @default(cuid())
+  identifier String
+  token      String    @unique
+  otpCode    String?
+  type       TokenType @default(EMAIL_VERIFICATION)
+  expires    DateTime
+  usedAt     DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([identifier, type])
+}
+
+model EventCategory {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  slug        String   @unique
+  description String?
+  events      Event[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Event {
+  id                   String          @id @default(cuid())
+  title                String
+  slug                 String          @unique
+  summary              String
+  description          String          @db.Text
+  eventType            EventType       @default(HYBRID)
+  status               EventStatus     @default(DRAFT)
+  visibility           EventVisibility @default(PUBLIC)
+  bannerImage          String?
+  venueName            String?
+  venueAddress         String?
+  virtualLobbyTitle    String?
+  capacity             Int             @default(500)
+  allowDuplicateReg    Boolean         @default(false)
+  registrationDeadline DateTime?
+  startDate            DateTime
+  endDate              DateTime
+  timezone             String          @default("Europe/London")
+  ticketPrice          Decimal         @default(0.00) @db.Decimal(12, 2)
+  currency             String          @default("GBP")
+  customFields         Json            @default("[]")
+  organizerId          String
+  organizer            User            @relation("EventOrganizer", fields: [organizerId], references: [id])
+  categoryId           String?
+  category             EventCategory?  @relation(fields: [categoryId], references: [id])
+  deletedAt            DateTime?
+  createdAt            DateTime        @default(now())
+  updatedAt            DateTime        @updatedAt
+
+  registrations       EventRegistration[]
+  sessions            EventSession[]
+  speakers            Speaker[]
+  exhibitors          Exhibitor[]
+  sponsors            Sponsor[]
+  sponsorshipPackages SponsorshipPackage[]
+  polls               Poll[]
+  messages            Message[]
+  meetings            Meeting[]
+  tickets             Ticket[]
+
+  @@index([slug])
+  @@index([status, visibility])
+  @@index([organizerId])
+  @@index([startDate])
+  @@index([deletedAt])
+}
+
+model EventRegistration {
+  id               String             @id @default(cuid())
+  registrationCode String             @unique
+  eventId          String
+  event            Event              @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  userId           String
+  user             User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status           RegistrationStatus @default(CONFIRMED)
+  ticketType       String             @default("General Admission")
+  attendanceMode   EventType          @default(VIRTUAL)
+  customResponses  Json               @default("{}")
+  checkedInAt      DateTime?
+  cancelledAt      DateTime?
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+
+  ticket Ticket?
+
+  @@unique([eventId, userId])
+  @@index([eventId, status])
+  @@index([userId])
+}
+
+model Ticket {
+  id             String            @id @default(cuid())
+  ticketNumber   String            @unique
+  qrPayload      String
+  qrDataUrl      String?           @db.Text
+  registrationId String            @unique
+  registration   EventRegistration @relation(fields: [registrationId], references: [id], onDelete: Cascade)
+  eventId        String
+  event          Event             @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  issuedAt       DateTime          @default(now())
+  isUsed         Boolean           @default(false)
+  usedAt         DateTime?
+
+  @@index([eventId])
+}
+
+model AttendeeProfile {
+  id                   String   @id @default(cuid())
+  userId               String   @unique
+  user                 User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bio                  String?  @db.Text
+  headline             String?
+  company              String?
+  jobTitle             String?
+  industry             String?
+  location             String?
+  interests            String[] @default([])
+  networkingGoals      String[] @default([])
+  openToNetworking     Boolean  @default(true)
+  showEmailToMatches   Boolean  @default(false)
+  linkedinUrl          String?
+  websiteUrl           String?
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+}
+
+model Speaker {
+  id          String   @id @default(cuid())
+  eventId     String
+  event       Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  name        String
+  email       String?
+  title       String
+  company     String?
+  bio         String?  @db.Text
+  avatarUrl   String?
+  linkedinUrl String?
+  sessions    EventSessionSpeaker[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([eventId])
+}
+
+model EventSession {
+  id               String   @id @default(cuid())
+  eventId          String
+  event            Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  title            String
+  description      String?  @db.Text
+  track            String   @default("Main Stage")
+  roomName         String   @default("Auditorium")
+  startTime        DateTime
+  endTime          DateTime
+  streamProvider   String   @default("LIVEKIT")
+  streamRoomId     String?
+  streamUrl        String?
+  isLive           Boolean  @default(false)
+  maxAttendees     Int?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  speakers    EventSessionSpeaker[]
+  attendances SessionAttendance[]
+  questions   SessionQuestion[]
+  feedbacks   SessionFeedback[]
+  polls       Poll[]
+
+  @@index([eventId, startTime])
+}
+
+model EventSessionSpeaker {
+  sessionId String
+  speakerId String
+  session   EventSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  speaker   Speaker      @relation(fields: [speakerId], references: [id], onDelete: Cascade)
+
+  @@id([sessionId, speakerId])
+}
+
+model SessionAttendance {
+  id        String       @id @default(cuid())
+  sessionId String
+  session   EventSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  joinedAt  DateTime     @default(now())
+  leftAt    DateTime?
+
+  @@unique([sessionId, userId])
+  @@index([sessionId])
+}
+
+model SessionQuestion {
+  id         String       @id @default(cuid())
+  sessionId  String
+  session    EventSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  userId     String
+  user       User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  question   String       @db.Text
+  isAnswered Boolean      @default(false)
+  upvotes    Int          @default(0)
+  createdAt  DateTime     @default(now())
+
+  @@index([sessionId])
+}
+
+model SessionFeedback {
+  id        String       @id @default(cuid())
+  sessionId String
+  session   EventSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  rating    Int
+  comment   String?      @db.Text
+  createdAt DateTime     @default(now())
+
+  @@unique([sessionId, userId])
+  @@index([sessionId])
+}
+
+model Exhibitor {
+  id             String         @id @default(cuid())
+  eventId        String
+  event          Event          @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  userId         String?
+  user           User?          @relation(fields: [userId], references: [id])
+  companyName    String
+  tagline        String?
+  description    String         @db.Text
+  logoUrl        String?
+  bannerUrl      String?
+  websiteUrl     String?
+  contactEmail   String
+  industry       String?
+  status         ApprovalStatus @default(PENDING)
+  deletedAt      DateTime?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  booth     ExhibitorBooth?
+  products  ExhibitorProduct[]
+  brochures ExhibitorBrochure[]
+  visits    BoothVisit[]
+
+  @@index([eventId, status])
+  @@index([deletedAt])
+}
+
+model ExhibitorBooth {
+  id           String    @id @default(cuid())
+  exhibitorId  String    @unique
+  exhibitor    Exhibitor @relation(fields: [exhibitorId], references: [id], onDelete: Cascade)
+  boothNumber  String
+  themeColor   String    @default("#351064")
+  backdropUrl  String?
+  videoUrl     String?
+  welcomeNote  String?   @db.Text
+  chatEnabled  Boolean   @default(true)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
+
+model ExhibitorProduct {
+  id          String    @id @default(cuid())
+  exhibitorId String
+  exhibitor   Exhibitor @relation(fields: [exhibitorId], references: [id], onDelete: Cascade)
+  name        String
+  description String    @db.Text
+  imageUrl    String?
+  externalUrl String?
+  createdAt   DateTime  @default(now())
+
+  @@index([exhibitorId])
+}
+
+model ExhibitorBrochure {
+  id            String    @id @default(cuid())
+  exhibitorId   String
+  exhibitor     Exhibitor @relation(fields: [exhibitorId], references: [id], onDelete: Cascade)
+  title         String
+  fileUrl       String
+  fileSize      Int       @default(0)
+  downloadCount Int       @default(0)
+  createdAt     DateTime  @default(now())
+
+  @@index([exhibitorId])
+}
+
+model BoothVisit {
+  id             String    @id @default(cuid())
+  exhibitorId    String
+  exhibitor      Exhibitor @relation(fields: [exhibitorId], references: [id], onDelete: Cascade)
+  userId         String?
+  user           User?     @relation(fields: [userId], references: [id])
+  action         String    @default("VISIT") // VISIT | BROCHURE_DOWNLOAD | LEAD_CAPTURE
+  leadNotes      String?
+  createdAt      DateTime  @default(now())
+
+  @@index([exhibitorId, createdAt])
+}
+
+model SponsorshipPackage {
+  id          String    @id @default(cuid())
+  eventId     String
+  event       Event     @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  name        String
+  tier        String    @default("Gold")
+  price       Decimal   @db.Decimal(12, 2)
+  benefits    String[]  @default([])
+  maxSlots    Int       @default(5)
+  sponsors    Sponsor[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([eventId])
+}
+
+model Sponsor {
+  id           String             @id @default(cuid())
+  eventId      String
+  event        Event              @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  packageId    String?
+  package      SponsorshipPackage? @relation(fields: [packageId], references: [id])
+  userId       String?
+  user         User?              @relation(fields: [userId], references: [id])
+  companyName  String
+  logoUrl      String?
+  bannerUrl    String?
+  websiteUrl   String?
+  placement    String             @default("Lobby Banner")
+  impressions  Int                @default(0)
+  clicks       Int                @default(0)
+  status       ApprovalStatus     @default(PENDING)
+  deletedAt    DateTime?
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+
+  @@index([eventId, status])
+  @@index([deletedAt])
+}
+
+model Poll {
+  id         String       @id @default(cuid())
+  eventId    String
+  event      Event        @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  sessionId  String?
+  session    EventSession? @relation(fields: [sessionId], references: [id])
+  question   String
+  status     PollStatus   @default(OPEN)
+  closedAt   DateTime?
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+
+  options PollOption[]
+  votes   PollVote[]
+
+  @@index([eventId, status])
+}
+
+model PollOption {
+  id        String     @id @default(cuid())
+  pollId    String
+  poll      Poll       @relation(fields: [pollId], references: [id], onDelete: Cascade)
+  text      String
+  sortOrder Int        @default(0)
+  votes     PollVote[]
+
+  @@index([pollId])
+}
+
+model PollVote {
+  id        String     @id @default(cuid())
+  pollId    String
+  poll      Poll       @relation(fields: [pollId], references: [id], onDelete: Cascade)
+  optionId  String
+  option    PollOption @relation(fields: [optionId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime   @default(now())
+
+  @@unique([pollId, userId])
+  @@index([optionId])
+}
+
+model Connection {
+  id          String           @id @default(cuid())
+  requesterId String
+  requester   User             @relation("ConnectionRequester", fields: [requesterId], references: [id], onDelete: Cascade)
+  addresseeId String
+  addressee   User             @relation("ConnectionAddressee", fields: [addresseeId], references: [id], onDelete: Cascade)
+  status      ConnectionStatus @default(PENDING)
+  message     String?
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  @@unique([requesterId, addresseeId])
+  @@index([addresseeId, status])
+}
+
+model Message {
+  id          String    @id @default(cuid())
+  eventId     String?
+  event       Event?    @relation(fields: [eventId], references: [id], onDelete: SetNull)
+  senderId    String
+  sender      User      @relation("MessageSender", fields: [senderId], references: [id], onDelete: Cascade)
+  recipientId String
+  recipient   User      @relation("MessageRecipient", fields: [recipientId], references: [id], onDelete: Cascade)
+  body        String    @db.Text
+  readAt      DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([senderId, recipientId, createdAt])
+  @@index([recipientId, readAt])
+}
+
+model Meeting {
+  id          String        @id @default(cuid())
+  eventId     String?
+  event       Event?        @relation(fields: [eventId], references: [id], onDelete: SetNull)
+  requesterId String
+  requester   User          @relation("MeetingRequester", fields: [requesterId], references: [id], onDelete: Cascade)
+  recipientId String
+  recipient   User          @relation("MeetingRecipient", fields: [recipientId], references: [id], onDelete: Cascade)
+  title       String
+  scheduledAt DateTime
+  durationMin Int           @default(30)
+  status      MeetingStatus @default(REQUESTED)
+  videoRoomId String?
+  notes       String?       @db.Text
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@index([requesterId, scheduledAt])
+  @@index([recipientId, scheduledAt])
+}
+
+model Notification {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      String    // CONNECTION | MESSAGE | MEETING | EVENT | POLL | SYSTEM
+  title     String
+  body      String
+  linkUrl   String?
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, readAt, createdAt])
+}
+
+model PricingPlan {
+  id               String             @id @default(cuid())
+  slug             String             @unique
+  name             String
+  deploymentType   PlanDeploymentType
+  priceAmount      Decimal            @db.Decimal(12, 2)
+  currency         String             @default("GBP")
+  billingPeriod    String             @default("per event / year")
+  description      String
+  features         String[]           @default([])
+  isPopular        Boolean            @default(false)
+  isActive         Boolean            @default(true)
+  stripePriceId    String?
+  sortOrder        Int                @default(0)
+  subscriptions    Subscription[]
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+}
+
+model Subscription {
+  id                   String             @id @default(cuid())
+  userId               String
+  user                 User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  planId               String
+  plan                 PricingPlan        @relation(fields: [planId], references: [id])
+  status               SubscriptionStatus @default(INCOMPLETE)
+  stripeCustomerId     String?
+  stripeSubscriptionId String?            @unique
+  currentPeriodStart   DateTime?
+  currentPeriodEnd     DateTime?
+  cancelledAt          DateTime?
+  createdAt            DateTime           @default(now())
+  updatedAt            DateTime           @updatedAt
+
+  payments Payment[]
+  invoices Invoice[]
+
+  @@index([userId, status])
+}
+
+model Payment {
+  id                    String        @id @default(cuid())
+  userId                String
+  user                  User          @relation(fields: [userId], references: [id])
+  subscriptionId        String?
+  subscription          Subscription? @relation(fields: [subscriptionId], references: [id])
+  amount                Decimal       @db.Decimal(12, 2)
+  currency              String        @default("GBP")
+  status                PaymentStatus @default(PENDING)
+  provider              String        @default("stripe")
+  providerTransactionId String?       @unique
+  metadata              Json          @default("{}")
+  createdAt             DateTime      @default(now())
+  updatedAt             DateTime      @updatedAt
+
+  invoice Invoice?
+
+  @@index([userId, status])
+}
+
+model Invoice {
+  id             String        @id @default(cuid())
+  invoiceNumber  String        @unique
+  subscriptionId String?
+  subscription   Subscription? @relation(fields: [subscriptionId], references: [id])
+  paymentId      String?       @unique
+  payment        Payment?      @relation(fields: [paymentId], references: [id])
+  amount         Decimal       @db.Decimal(12, 2)
+  currency       String        @default("GBP")
+  status         String        @default("DRAFT") // DRAFT | OPEN | PAID | VOID
+  issuedAt       DateTime      @default(now())
+  paidAt         DateTime?
+}
+
+model DemoRequest {
+  id            String   @id @default(cuid())
+  name          String
+  email         String
+  company       String?
+  phone         String?
+  eventType     String   @default("Hybrid")
+  expectedSize  String?
+  preferredDate String?
+  message       String?  @db.Text
+  status        String   @default("NEW") // NEW | CONTACTED | SCHEDULED | CLOSED
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([status, createdAt])
+}
+
+model ContactMessage {
+  id            String   @id @default(cuid())
+  name          String
+  email         String
+  subject       String?
+  message       String   @db.Text
+  source        String   @default("footer") // footer | contact_page
+  status        String   @default("NEW") // NEW | CONTACTED | RESOLVED
+  internalNotes String?  @db.Text
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([status, createdAt])
+  @@index([createdAt])
+}
+
+model NewsletterSubscriber {
+  id               String    @id @default(cuid())
+  email            String    @unique
+  status           String    @default("ACTIVE") // ACTIVE | UNSUBSCRIBED
+  unsubscribeToken String    @unique
+  subscribedAt     DateTime  @default(now())
+  unsubscribedAt   DateTime?
+
+  @@index([status])
+}
+
+model BlogPost {
+  id              String    @id @default(cuid())
+  title           String
+  slug            String    @unique
+  excerpt         String
+  content         String    @db.Text
+  coverImage      String?
+  category        String    @default("Event Strategy")
+  seoTitle        String?
+  metaDescription String?
+  isPublished     Boolean   @default(true)
+  publishedAt     DateTime?
+  authorId        String?
+  author          User?     @relation(fields: [authorId], references: [id])
+  deletedAt       DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@index([slug])
+  @@index([isPublished, publishedAt])
+  @@index([deletedAt])
+}
+
+model MediaAsset {
+  id           String    @id @default(cuid())
+  filename     String
+  originalName String
+  mimeType     String
+  sizeBytes    Int
+  storageKey   String    @unique
+  url          String
+  provider     String    @default("s3")
+  category     String    @default("general")
+  uploadedById String?
+  uploadedBy   User?     @relation(fields: [uploadedById], references: [id])
+  deletedAt    DateTime?
+  createdAt    DateTime  @default(now())
+
+  @@index([category, deletedAt])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  userId     String?
+  user       User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action     String
+  entityType String
+  entityId   String?
+  details    Json     @default("{}")
+  ipAddress  String?
+  createdAt  DateTime @default(now())
+
+  @@index([entityType, createdAt])
+  @@index([userId])
+}
+
+model PlatformSetting {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  value     Json
+  updatedAt DateTime @updatedAt
+}
+
+model PageView {
+  id          String   @id @default(cuid())
+  path        String
+  referrer    String   @default("Direct")
+  sessionHash String
+  createdAt   DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([path, createdAt])
+  @@index([sessionHash, createdAt])
+}

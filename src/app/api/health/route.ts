@@ -1,0 +1,35 @@
+import { NextResponse } from "next/server";
+import { prisma } from "@/lib/db/prisma";
+import { getEmailProviderStatus } from "@/lib/email";
+import { getStripeConfigReport } from "@/lib/payments/stripe";
+import { getLiveKitStatus } from "@/lib/streaming/livekit";
+import { getS3Status } from "@/lib/storage/s3";
+
+export async function GET() {
+  let dbConnected = false;
+  let dbLatencyMs: number | null = null;
+  const started = Date.now();
+  try {
+    await prisma.$queryRaw`SELECT 1`;
+    dbConnected = true;
+    dbLatencyMs = Date.now() - started;
+  } catch {
+    dbConnected = false;
+  }
+
+  return NextResponse.json(
+    {
+      status: dbConnected ? "ok" : "degraded",
+      database: dbConnected,
+      dbLatencyMs,
+      integrations: {
+        email: getEmailProviderStatus(),
+        stripe: getStripeConfigReport(),
+        livekit: getLiveKitStatus(),
+        s3: getS3Status(),
+      },
+      timestamp: new Date().toISOString(),
+    },
+    { status: dbConnected ? 200 : 503 }
+  );
+}

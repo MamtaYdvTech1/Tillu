@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" fill="none">
+  <defs>
+    <linearGradient id="bgMob" x1="0" y1="0" x2="640" y2="400" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#20043E"/>
+      <stop offset="100%" stop-color="#4A1A86"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="400" rx="20" fill="url(#bgMob)"/>
+  <circle cx="520" cy="80" r="110" fill="#FFC400" fill-opacity="0.12"/>
+  <circle cx="110" cy="340" r="130" fill="#EAD5FF" fill-opacity="0.1"/>
+  <!-- Left Floating Card -->
+  <rect x="64" y="108" width="164" height="106" rx="14" fill="#FFFFFF" fill-opacity="0.96"/>
+  <rect x="82" y="128" width="44" height="44" rx="10" fill="#EAD5FF"/>
+  <rect x="92" y="138" width="24" height="24" rx="4" fill="#351064"/>
+  <rect x="138" y="132" width="70" height="10" rx="5" fill="#20043E"/>
+  <rect x="138" y="150" width="54" height="8" rx="4" fill="#7D6B99"/>
+  <rect x="82" y="186" width="128" height="12" rx="6" fill="#FFC400"/>
+  <!-- Phone Frame -->
+  <rect x="236" y="28" width="184" height="344" rx="28" fill="#140329" stroke="#EAD5FF" stroke-width="4"/>
+  <rect x="248" y="42" width="160" height="316" rx="20" fill="#FFFFFF"/>
+  <rect x="298" y="48" width="60" height="10" rx="5" fill="#140329"/>
+  <!-- Phone Header -->
+  <rect x="248" y="64" width="160" height="68" fill="#351064"/>
+  <rect x="262" y="78" width="84" height="10" rx="5" fill="#FFFFFF"/>
+  <rect x="262" y="96" width="112" height="8" rx="4" fill="#EAD5FF"/>
+  <rect x="262" y="112" width="58" height="12" rx="6" fill="#FFC400"/>
+  <!-- QR Ticket Card inside phone -->
+  <rect x="262" y="146" width="132" height="110" rx="12" fill="#F8F7FA" stroke="#E2D6F5"/>
+  <rect x="304" y="160" width="48" height="48" rx="6" fill="#FFFFFF" stroke="#351064" stroke-width="2"/>
+  <rect x="312" y="168" width="12" height="12" fill="#351064"/>
+  <rect x="332" y="168" width="12" height="12" fill="#351064"/>
+  <rect x="312" y="188" width="12" height="12" fill="#351064"/>
+  <rect x="328" y="184" width="8" height="8" fill="#FFC400"/>
+  <rect x="338" y="192" width="6" height="8" fill="#351064"/>
+  <rect x="284" y="220" width="88" height="8" rx="4" fill="#351064"/>
+  <rect x="296" y="234" width="64" height="6" rx="3" fill="#8C7AA8"/>
+  <!-- Bottom Tabs inside phone -->
+  <rect x="262" y="268" width="132" height="34" rx="8" fill="#EAD5FF" fill-opacity="0.45"/>
+  <rect x="274" y="280" width="76" height="10" rx="5" fill="#351064"/>
+  <rect x="262" y="312" width="132" height="34" rx="8" fill="#F8F7FA"/>
+  <rect x="274" y="324" width="90" height="10" rx="5" fill="#6F5696"/>
+  <!-- Right Floating Chat Card -->
+  <rect x="434" y="190" width="146" height="114" rx="14" fill="#FFFFFF" fill-opacity="0.96"/>
+  <circle cx="462" cy="220" r="14" fill="#FFC400"/>
+  <rect x="484" y="212" width="78" height="8" rx="4" fill="#20043E"/>
+  <rect x="484" y="226" width="54" height="6" rx="3" fill="#8C7AA8"/>
+  <rect x="450" y="248" width="114" height="18" rx="9" fill="#EAD5FF"/>
+  <rect x="450" y="274" width="90" height="18" rx="9" fill="#351064"/>
+</svg>
