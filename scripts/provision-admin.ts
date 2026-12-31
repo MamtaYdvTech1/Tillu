@@ -14,6 +14,14 @@ const schema = z.object({
 });
 
 async function main() {
+  if (!process.env.ADMIN_EMAIL && typeof process.loadEnvFile === "function") {
+    try {
+      process.loadEnvFile(".env");
+    } catch {
+      // Ignore if .env is not present (e.g. CI or cloud shell)
+    }
+  }
+
   const parsed = schema.safeParse({
     email: process.env.ADMIN_EMAIL,
     password: process.env.ADMIN_PASSWORD,

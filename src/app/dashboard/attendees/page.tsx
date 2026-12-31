@@ -10,7 +10,6 @@ export default async function DashboardAttendeesPage() {
     include: {
       role: true,
       attendeeProfile: true,
-      _count: { select: { registrations: true, connections: true } } as never,
     },
   });
 
