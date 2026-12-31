@@ -15,7 +15,7 @@ import {
   GentlePulse,
   MagneticButton,
 } from "@/components/motion/MotionPrimitives";
-import { RecaptchaWidget } from "@/components/security/RecaptchaWidget";
+import { executeRecaptcha, RecaptchaWidget } from "@/components/security/RecaptchaWidget";
 
 type FooterContactInput = z.input<typeof contactMessageSchema>;
 
@@ -24,8 +24,6 @@ export function SiteFooter() {
     type: "success" | "error";
     message: string;
   } | null>(null);
-  const [recaptchaToken, setRecaptchaToken] = useState<string | null>(null);
-  const [recaptchaReset, setRecaptchaReset] = useState(0);
 
   const {
     register,
@@ -39,19 +37,12 @@ export function SiteFooter() {
 
   async function onSubmit(data: FooterContactInput) {
     setSubmitStatus(null);
-    if (process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY && !recaptchaToken) {
-      setSubmitStatus({
-        type: "error",
-        message: "Please complete the reCAPTCHA verification.",
-      });
-      return;
-    }
-
     try {
+      const recaptchaToken = await executeRecaptcha("contact_footer");
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...data, source: "footer", recaptchaToken: recaptchaToken || "" }),
+        body: JSON.stringify({ ...data, source: "footer", recaptchaToken }),
       });
       const json = await res.json();
       if (!res.ok) {
@@ -59,7 +50,6 @@ export function SiteFooter() {
           type: "error",
           message: json.error || "Unable to send your message right now.",
         });
-        setRecaptchaReset((n) => n + 1);
         return;
       }
       setSubmitStatus({
@@ -67,11 +57,13 @@ export function SiteFooter() {
         message: "Thank you! Your request has been received by the Tillu team.",
       });
       reset({ name: "", email: "", message: "", source: "footer" });
-      setRecaptchaReset((n) => n + 1);
-    } catch {
+    } catch (err) {
       setSubmitStatus({
         type: "error",
-        message: "Network error while sending message. Please try again.",
+        message:
+          err instanceof Error && err.message
+            ? err.message
+            : "Network error while sending message. Please try again.",
       });
     }
   }
@@ -231,8 +223,8 @@ export function SiteFooter() {
                 )}
               </div>
 
-              <div className="pt-1 overflow-x-auto">
-                <RecaptchaWidget onTokenChange={setRecaptchaToken} resetSignal={recaptchaReset} />
+              <div className="pt-1">
+                <RecaptchaWidget className="text-[#B8B6C8]" />
               </div>
 
               <MagneticButton strength={5} hoverScale={1.02} className="w-full">

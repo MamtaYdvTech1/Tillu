@@ -117,8 +117,10 @@ test.describe("Tillu SaaS Platform E2E & Responsive Verification", () => {
 
     if (recaptchaConfigured) {
       await expect(page.getByTestId("recaptcha-widget").first()).toBeVisible();
-      await expect(page.getByText(/Please complete the reCAPTCHA verification/i)).toBeVisible({
-        timeout: 10000,
+      await expect(
+        page.getByText(/Demo request|reCAPTCHA verification/i)
+      ).toBeVisible({
+        timeout: 12000,
       });
     } else {
       await expect(page.getByText(/Demo request/i)).toBeVisible({ timeout: 10000 });

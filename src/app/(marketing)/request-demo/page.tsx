@@ -8,7 +8,7 @@ import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
 import { demoRequestSchema } from "@/lib/validations/schemas";
 import { z } from "zod";
 import { AnimatedHeading } from "@/components/ui/ScrollReveal";
-import { RecaptchaWidget } from "@/components/security/RecaptchaWidget";
+import { executeRecaptcha, RecaptchaWidget } from "@/components/security/RecaptchaWidget";
 
 type DemoRequestInput = z.input<typeof demoRequestSchema>;
 
@@ -17,8 +17,6 @@ export default function RequestDemoPage() {
     type: "success" | "error";
     message: string;
   } | null>(null);
-  const [recaptchaToken, setRecaptchaToken] = useState<string | null>(null);
-  const [recaptchaReset, setRecaptchaReset] = useState(0);
 
   const {
     register,
@@ -32,19 +30,12 @@ export default function RequestDemoPage() {
 
   async function onSubmit(data: DemoRequestInput) {
     setStatus(null);
-    if (process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY && !recaptchaToken) {
-      setStatus({
-        type: "error",
-        message: "Please complete the reCAPTCHA verification.",
-      });
-      return;
-    }
-
     try {
+      const recaptchaToken = await executeRecaptcha("demo_request");
       const res = await fetch("/api/demo-requests", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...data, recaptchaToken: recaptchaToken || "" }),
+        body: JSON.stringify({ ...data, recaptchaToken }),
       });
       const json = await res.json();
       if (!res.ok) {
@@ -52,7 +43,6 @@ export default function RequestDemoPage() {
           type: "error",
           message: json.error || "Unable to submit demo request.",
         });
-        setRecaptchaReset((n) => n + 1);
         return;
       }
       setStatus({
@@ -62,11 +52,13 @@ export default function RequestDemoPage() {
           : "Demo request saved in PostgreSQL! Our solutions team will follow up shortly.",
       });
       reset({ eventType: "Hybrid" });
-      setRecaptchaReset((n) => n + 1);
-    } catch {
+    } catch (err) {
       setStatus({
         type: "error",
-        message: "Network error submitting demo request.",
+        message:
+          err instanceof Error && err.message
+            ? err.message
+            : "Network error submitting demo request.",
       });
     }
   }
@@ -169,7 +161,7 @@ export default function RequestDemoPage() {
                 <legend className="block text-sm font-medium text-[#EFE7FF] mb-2">
                   Primary Event Format
                 </legend>
-                <div className="grid grid-cols-3 gap-3">
+                <div className="tillu-preserve-dark grid grid-cols-3 gap-3">
                   {(["Hybrid", "Virtual", "In-Person"] as const).map((type) => (
                     <label
                       key={type}
@@ -232,7 +224,7 @@ export default function RequestDemoPage() {
                 />
               </div>
 
-              <RecaptchaWidget onTokenChange={setRecaptchaToken} resetSignal={recaptchaReset} />
+              <RecaptchaWidget />
 
               <button
                 type="submit"
