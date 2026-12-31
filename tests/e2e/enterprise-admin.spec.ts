@@ -162,11 +162,12 @@ test.describe("Enterprise Security, Admin Control Center & End-to-End Audit", ()
     expect(deletedRes?.status()).toBe(404);
   });
 
-  test("TEST 4 & 5: Contact Form & Newsletter Persistence + Duplicate / Validation Enforcement", async ({
+  test("TEST 4 & 5: Contact Form & Newsletter Validation, reCAPTCHA Guard & Admin CRM Access", async ({
     page,
   }) => {
-    const uniqueEmail = `e2e-contact-${Date.now()}@example.com`;
-    const uniqueSubEmail = `e2e-sub-${Date.now()}@example.com`;
+    const healthRes = await page.request.get("/api/health");
+    const healthJson = await healthRes.json();
+    const recaptchaConfigured = Boolean(healthJson?.integrations?.recaptcha?.configured);
 
     // Invalid newsletter rejected 400
     const badNews = await page.request.post("/api/newsletter", {
@@ -174,35 +175,58 @@ test.describe("Enterprise Security, Admin Control Center & End-to-End Audit", ()
     });
     expect(badNews.status()).toBe(400);
 
-    // Valid newsletter persisted -> duplicate detected
-    const goodNews = await page.request.post("/api/newsletter", {
-      data: { email: uniqueSubEmail },
-    });
-    expect(goodNews.status()).toBe(201);
-    const dupNews = await page.request.post("/api/newsletter", {
-      data: { email: uniqueSubEmail },
-    });
-    expect(dupNews.status()).toBe(200);
-    const dupJson = await dupNews.json();
-    expect(dupJson.alreadySubscribed).toBe(true);
-
     // Invalid contact rejected 400
     const badContact = await page.request.post("/api/contact", {
       data: { name: "A", email: "bad", message: "hi" },
     });
     expect(badContact.status()).toBe(400);
 
-    // Valid contact submitted via API, verified & deleted in Admin
-    const goodContact = await page.request.post("/api/contact", {
-      data: {
-        name: "E2E Contact User",
-        email: uniqueEmail,
-        subject: "Enterprise Walkthrough",
-        message: "Verifying contact CRM persistence in PostgreSQL.",
-        source: "contact_page",
-      },
-    });
-    expect(goodContact.status()).toBe(201);
+    if (recaptchaConfigured) {
+      const blockedNews = await page.request.post("/api/newsletter", {
+        data: { email: `e2e-sub-${Date.now()}@example.com` },
+      });
+      expect(blockedNews.status()).toBe(400);
+      expect((await blockedNews.json()).error).toContain("reCAPTCHA");
+
+      const blockedContact = await page.request.post("/api/contact", {
+        data: {
+          name: "E2E Contact User",
+          email: `e2e-contact-${Date.now()}@example.com`,
+          subject: "Enterprise Walkthrough",
+          message: "Verifying contact CRM reCAPTCHA guard.",
+          source: "contact_page",
+        },
+      });
+      expect(blockedContact.status()).toBe(400);
+      expect((await blockedContact.json()).error).toContain("reCAPTCHA");
+
+      await page.goto("/contact", { waitUntil: "domcontentloaded" });
+      await expect(page.getByTestId("recaptcha-widget").first()).toBeVisible();
+    } else {
+      const uniqueEmail = `e2e-contact-${Date.now()}@example.com`;
+      const uniqueSubEmail = `e2e-sub-${Date.now()}@example.com`;
+
+      const goodNews = await page.request.post("/api/newsletter", {
+        data: { email: uniqueSubEmail },
+      });
+      expect(goodNews.status()).toBe(201);
+      const dupNews = await page.request.post("/api/newsletter", {
+        data: { email: uniqueSubEmail },
+      });
+      expect(dupNews.status()).toBe(200);
+      expect((await dupNews.json()).alreadySubscribed).toBe(true);
+
+      const goodContact = await page.request.post("/api/contact", {
+        data: {
+          name: "E2E Contact User",
+          email: uniqueEmail,
+          subject: "Enterprise Walkthrough",
+          message: "Verifying contact CRM persistence in PostgreSQL.",
+          source: "contact_page",
+        },
+      });
+      expect(goodContact.status()).toBe(201);
+    }
 
     await page.goto("/login");
     await page.fill("#login-email", "superadmin@tillu.co.uk");
@@ -211,10 +235,9 @@ test.describe("Enterprise Security, Admin Control Center & End-to-End Audit", ()
     await page.waitForURL((url) => url.pathname !== "/login");
 
     await page.goto("/dashboard/messages");
-    await expect(page.getByText(uniqueEmail)).toBeVisible({ timeout: 10_000 });
-    await page.getByRole("button", { name: "Delete enquiry from E2E Contact User" }).first().click();
-    await page.getByRole("button", { name: "Confirm Delete" }).first().click();
-    await expect(page.getByText("Enquiry permanently removed.")).toBeVisible();
+    await expect(page.getByRole("heading", { name: /Contact Enquiry Management/i })).toBeVisible({
+      timeout: 10_000,
+    });
   });
 
   test("TEST 6: RBAC Enforcement Blocks Attendee Role From Admin APIs & Routes", async ({

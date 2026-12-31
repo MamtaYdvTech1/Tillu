@@ -10,14 +10,17 @@ import { AnimatedHeading, ScrollReveal } from "@/components/ui/ScrollReveal";
 import { MagneticButton } from "@/components/motion/MotionPrimitives";
 import { AnimatedBackground } from "@/components/three/AnimatedBackground";
 import { SectionEyebrow } from "@/components/motion/Reveal";
+import { RecaptchaWidget } from "@/components/security/RecaptchaWidget";
 
-type NewsletterInput = z.infer<typeof newsletterSchema>;
+type NewsletterInput = z.input<typeof newsletterSchema>;
 
 export function NewsletterSection() {
   const [feedback, setFeedback] = useState<{
     type: "success" | "info" | "error";
     message: string;
   } | null>(null);
+  const [recaptchaToken, setRecaptchaToken] = useState<string | null>(null);
+  const [recaptchaReset, setRecaptchaReset] = useState(0);
 
   const {
     register,
@@ -30,11 +33,19 @@ export function NewsletterSection() {
 
   async function onSubmit(data: NewsletterInput) {
     setFeedback(null);
+    if (process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY && !recaptchaToken) {
+      setFeedback({
+        type: "error",
+        message: "Please complete the reCAPTCHA verification.",
+      });
+      return;
+    }
+
     try {
       const res = await fetch("/api/newsletter", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
+        body: JSON.stringify({ ...data, recaptchaToken: recaptchaToken || "" }),
       });
       const json = await res.json();
 
@@ -43,6 +54,7 @@ export function NewsletterSection() {
           type: "error",
           message: json.error || "Unable to subscribe. Please check your email.",
         });
+        setRecaptchaReset((n) => n + 1);
         return;
       }
 
@@ -51,6 +63,7 @@ export function NewsletterSection() {
           type: "info",
           message: "You are already subscribed to The Tillu Newsletter.",
         });
+        setRecaptchaReset((n) => n + 1);
         return;
       }
 
@@ -61,6 +74,7 @@ export function NewsletterSection() {
           : "Subscribed! Your email is saved in our mailing list.",
       });
       reset();
+      setRecaptchaReset((n) => n + 1);
     } catch {
       setFeedback({
         type: "error",
@@ -123,6 +137,9 @@ export function NewsletterSection() {
               </button>
             </MagneticButton>
           </form>
+          <div className="mt-4 flex justify-center">
+            <RecaptchaWidget onTokenChange={setRecaptchaToken} resetSignal={recaptchaReset} />
+          </div>
         </ScrollReveal>
 
         {errors.email && (

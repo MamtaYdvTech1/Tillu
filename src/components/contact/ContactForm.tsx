@@ -7,6 +7,7 @@ import { CheckCircle2, AlertCircle } from "lucide-react";
 import { contactMessageSchema } from "@/lib/validations/schemas";
 import { z } from "zod";
 import { MagneticButton } from "@/components/motion/MotionPrimitives";
+import { RecaptchaWidget } from "@/components/security/RecaptchaWidget";
 
 type ContactFormInput = z.input<typeof contactMessageSchema>;
 
@@ -15,6 +16,8 @@ export function ContactForm() {
     type: "success" | "error";
     message: string;
   } | null>(null);
+  const [recaptchaToken, setRecaptchaToken] = useState<string | null>(null);
+  const [recaptchaReset, setRecaptchaReset] = useState(0);
 
   const {
     register,
@@ -28,6 +31,14 @@ export function ContactForm() {
 
   async function onSubmit(data: ContactFormInput) {
     setStatus(null);
+    if (process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY && !recaptchaToken) {
+      setStatus({
+        type: "error",
+        message: "Please complete the reCAPTCHA verification.",
+      });
+      return;
+    }
+
     const trimmedPhone = data.phone?.trim();
     const formattedMessage = trimmedPhone
       ? `Phone: ${trimmedPhone}\n\n${data.message}`
@@ -43,6 +54,7 @@ export function ContactForm() {
           subject: data.subject,
           message: formattedMessage,
           source: "contact_page",
+          recaptchaToken: recaptchaToken || "",
         }),
       });
       const json = await res.json();
@@ -51,6 +63,7 @@ export function ContactForm() {
           type: "error",
           message: json.error || "Failed to send message.",
         });
+        setRecaptchaReset((n) => n + 1);
         return;
       }
       setStatus({
@@ -58,6 +71,7 @@ export function ContactForm() {
         message: "Your inquiry has been saved. A Tillu specialist will respond shortly.",
       });
       reset({ name: "", email: "", phone: "", subject: "", message: "", source: "contact_page" });
+      setRecaptchaReset((n) => n + 1);
     } catch {
       setStatus({
         type: "error",
@@ -151,6 +165,8 @@ export function ContactForm() {
         />
         {errors.message && <p className="mt-1 text-xs text-red-300">{errors.message.message}</p>}
       </div>
+
+      <RecaptchaWidget onTokenChange={setRecaptchaToken} resetSignal={recaptchaReset} />
 
       <div className="pt-1">
         <MagneticButton strength={6} hoverScale={1.04}>

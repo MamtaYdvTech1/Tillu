@@ -102,16 +102,27 @@ test.describe("Tillu SaaS Platform E2E & Responsive Verification", () => {
     }
   });
 
-  test("submits Request Demo form and persists in PostgreSQL", async ({ page }) => {
+  test("renders Request Demo form with reCAPTCHA guard or persists in PostgreSQL", async ({
+    page,
+  }) => {
+    const healthRes = await page.request.get("/api/health");
+    const healthJson = await healthRes.json();
+    const recaptchaConfigured = Boolean(healthJson?.integrations?.recaptcha?.configured);
+
     await page.goto("/request-demo");
     await page.getByLabel(/Full Name/i).fill("Playwright Verifier");
     await page.getByLabel(/Work Email/i).fill(`pw-${Date.now()}@example.com`);
     await page.getByLabel(/Company/i).fill("Tillu QA Labs");
     await page.getByRole("button", { name: /Request My Demo/i }).click();
 
-    await expect(
-      page.getByText(/Demo request/i)
-    ).toBeVisible({ timeout: 10000 });
+    if (recaptchaConfigured) {
+      await expect(page.getByTestId("recaptcha-widget").first()).toBeVisible();
+      await expect(page.getByText(/Please complete the reCAPTCHA verification/i)).toBeVisible({
+        timeout: 10000,
+      });
+    } else {
+      await expect(page.getByText(/Demo request/i)).toBeVisible({ timeout: 10000 });
+    }
   });
 
   test("authenticates Super Admin into Dashboard and Attendee into My Events", async ({ page }) => {

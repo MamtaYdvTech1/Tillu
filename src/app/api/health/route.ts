@@ -4,6 +4,7 @@ import { getEmailProviderStatus } from "@/lib/email";
 import { getStripeConfigReport } from "@/lib/payments/stripe";
 import { getLiveKitStatus } from "@/lib/streaming/livekit";
 import { getS3Status } from "@/lib/storage/s3";
+import { getRecaptchaStatus } from "@/lib/security/recaptcha";
 
 export async function GET() {
   let dbConnected = false;
@@ -27,6 +28,7 @@ export async function GET() {
         stripe: getStripeConfigReport(),
         livekit: getLiveKitStatus(),
         s3: getS3Status(),
+        recaptcha: getRecaptchaStatus(),
       },
       timestamp: new Date().toISOString(),
     },

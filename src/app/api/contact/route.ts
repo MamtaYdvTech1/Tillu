@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db/prisma";
 import { contactMessageSchema, contactUpdateSchema } from "@/lib/validations/schemas";
 import { checkRateLimit, getClientIp, jsonError, sanitizePlainText } from "@/lib/security/rate-limit";
+import { verifyRecaptchaToken } from "@/lib/security/recaptcha";
 import { auth } from "@/lib/auth";
 import { csvCell, isAdminRole, notifyAdmins, writeAuditLog } from "@/lib/auth/permissions";
 
@@ -104,6 +105,11 @@ export async function POST(request: NextRequest) {
       { error: parsed.error.issues[0]?.message || "Validation failed", issues: parsed.error.issues },
       { status: 400 }
     );
+  }
+
+  const recap = await verifyRecaptchaToken(parsed.data.recaptchaToken, ip);
+  if (!recap.ok) {
+    return jsonError(recap.error || "Please complete the reCAPTCHA verification.", 400);
   }
 
   const created = await prisma.contactMessage.create({

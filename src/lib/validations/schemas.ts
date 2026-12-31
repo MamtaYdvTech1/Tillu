@@ -47,6 +47,7 @@ export const demoRequestSchema = z.object({
   expectedSize: z.string().trim().max(80).optional().default(""),
   preferredDate: z.string().trim().max(80).optional().default(""),
   message: z.string().trim().max(2000).optional().default(""),
+  recaptchaToken: z.string().trim().optional().default(""),
 });
 
 export const contactMessageSchema = z.object({
@@ -56,10 +57,12 @@ export const contactMessageSchema = z.object({
   subject: z.string().trim().max(150).optional().default(""),
   message: z.string().trim().min(5, "Please enter a brief message").max(2000),
   source: z.enum(["footer", "contact_page"]).optional().default("footer"),
+  recaptchaToken: z.string().trim().optional().default(""),
 });
 
 export const newsletterSchema = z.object({
   email: z.string().trim().email("Please enter a valid email address").toLowerCase(),
+  recaptchaToken: z.string().trim().optional().default(""),
 });
 
 export const eventCreateSchema = z.object({
