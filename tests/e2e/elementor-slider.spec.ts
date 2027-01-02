@@ -1,6 +1,8 @@
 import { test, expect } from "@playwright/test";
+import path from "node:path";
+import { pathToFileURL } from "node:url";
 
-const SLIDER_URL = "file:///C:/Users/bittu/.gemini/antigravity/scratch/tillu/elementor-virtual-slider.html";
+const SLIDER_URL = pathToFileURL(path.resolve(process.cwd(), "elementor-virtual-slider.html")).href;
 const VIEWPORTS = [320, 375, 430, 768, 1024, 1280, 1440];
 
 test.describe("Elementor Virtual Slider Verification", () => {

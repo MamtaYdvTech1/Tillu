@@ -24,15 +24,23 @@ export default function DashboardAuditLogsPage() {
   const [totalPages, setTotalPages] = useState(1);
   const [total, setTotal] = useState(0);
 
+  const [accessDenied, setAccessDenied] = useState<string | null>(null);
+
   useEffect(() => {
     let active = true;
     const params = new URLSearchParams({ page: String(page), limit: "25" });
     if (q.trim()) params.set("q", q.trim());
     if (entityType) params.set("entityType", entityType);
     fetch(`/api/audit-logs?${params.toString()}`)
-      .then((r) => r.json())
-      .then((json) => {
+      .then(async (r) => {
+        const json = await r.json().catch(() => ({}));
         if (!active) return;
+        if (!r.ok) {
+          setAccessDenied(json.error || "Only Super Admins can view full audit logs.");
+          setLogs([]);
+          return;
+        }
+        setAccessDenied(null);
         setLogs(json.logs || []);
         setEntityTypes(json.entityTypes || []);
         setTotalPages(json.totalPages ?? 1);
@@ -93,7 +101,11 @@ export default function DashboardAuditLogsPage() {
       </div>
 
       <div className="overflow-x-auto rounded-2xl border border-[#E7E1F0] bg-white shadow-xs">
-        {logs.length === 0 ? (
+        {accessDenied ? (
+          <div role="alert" className="p-8 text-center text-sm font-medium text-amber-800 bg-amber-50/70">
+            {accessDenied}
+          </div>
+        ) : logs.length === 0 ? (
           <div className="p-8 text-center text-sm text-[#5B5866]">
             No audit log entries match your filter.
           </div>

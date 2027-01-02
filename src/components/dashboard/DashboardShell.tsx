@@ -1,15 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { signOut } from "next-auth/react";
-import { useEffect, useRef, useState, ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   LayoutDashboard,
   CalendarDays,
   Ticket,
   Users,
+  UserCog,
+  Building2,
+  Briefcase,
   Store,
   Award,
   Video,
@@ -17,6 +20,7 @@ import {
   BarChart3,
   Network,
   MessageSquare,
+  LifeBuoy,
   FileBarChart2,
   Sparkles,
   Mail,
@@ -24,64 +28,115 @@ import {
   Globe,
   Image as ImageIcon,
   ShieldCheck,
+  ShieldAlert,
   Settings,
   ScrollText,
+  CreditCard,
+  Layers,
+  Activity,
+  Bell,
   Menu,
   X,
   LogOut,
   ExternalLink,
   Sun,
   Moon,
-  Bell,
   CheckCheck,
   ChevronRight,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Search,
+  ChevronDown,
+  User as UserIcon,
 } from "lucide-react";
 import { TilluLogo } from "@/components/layout/TilluLogo";
 import { useTheme } from "@/components/layout/ThemeProvider";
 import { cn, formatDateTime } from "@/lib/utils";
 
-const DASHBOARD_NAV_GROUPS = [
+type RoleKey = "SUPER_ADMIN" | "ADMIN" | "EVENT_ORGANIZER" | "EXHIBITOR" | "ATTENDEE";
+
+interface NavItem {
+  label: string;
+  href: string;
+  icon: typeof LayoutDashboard;
+  roles: RoleKey[];
+  exact?: boolean;
+}
+
+interface NavGroup {
+  group: string;
+  items: NavItem[];
+}
+
+const ALL_ADMIN_ROLES: RoleKey[] = ["SUPER_ADMIN", "ADMIN", "EVENT_ORGANIZER"];
+
+const NAV_GROUPS: NavGroup[] = [
   {
     group: "Overview & Events",
     items: [
-      { label: "Overview", href: "/dashboard", icon: LayoutDashboard },
-      { label: "Events", href: "/dashboard/events", icon: CalendarDays },
-      { label: "Registrations", href: "/dashboard/registrations", icon: Ticket },
-      { label: "Attendees", href: "/dashboard/attendees", icon: Users },
+      { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard, roles: ALL_ADMIN_ROLES, exact: true },
+      { label: "Events", href: "/dashboard/events", icon: CalendarDays, roles: ALL_ADMIN_ROLES },
+      { label: "Registrations", href: "/dashboard/registrations", icon: Ticket, roles: ALL_ADMIN_ROLES },
+      { label: "Attendees", href: "/dashboard/attendees", icon: Users, roles: ALL_ADMIN_ROLES },
+      { label: "Organizations", href: "/dashboard/organizations", icon: Building2, roles: ["SUPER_ADMIN", "ADMIN"] },
+      { label: "Event Organizers", href: "/dashboard/organizers", icon: Briefcase, roles: ["SUPER_ADMIN", "ADMIN"] },
     ],
   },
   {
     group: "Venue & Engagement",
     items: [
-      { label: "Exhibitors", href: "/dashboard/exhibitors", icon: Store },
-      { label: "Sponsors", href: "/dashboard/sponsors", icon: Award },
-      { label: "Sessions", href: "/dashboard/sessions", icon: Video },
-      { label: "Speakers", href: "/dashboard/speakers", icon: Mic2 },
-      { label: "Polls", href: "/dashboard/polls", icon: BarChart3 },
-      { label: "Networking", href: "/dashboard/networking", icon: Network },
+      { label: "Exhibitors", href: "/dashboard/exhibitors", icon: Store, roles: ALL_ADMIN_ROLES },
+      { label: "Sponsors", href: "/dashboard/sponsors", icon: Award, roles: ALL_ADMIN_ROLES },
+      { label: "Sessions", href: "/dashboard/sessions", icon: Video, roles: ALL_ADMIN_ROLES },
+      { label: "Speakers", href: "/dashboard/speakers", icon: Mic2, roles: ALL_ADMIN_ROLES },
+      { label: "Polls", href: "/dashboard/polls", icon: BarChart3, roles: ALL_ADMIN_ROLES },
+      { label: "Networking", href: "/dashboard/networking", icon: Network, roles: ALL_ADMIN_ROLES },
     ],
   },
   {
     group: "CRM & Content",
     items: [
-      { label: "Enquiries & Chat", href: "/dashboard/messages", icon: MessageSquare },
-      { label: "Demo Requests", href: "/dashboard/demo-requests", icon: Sparkles },
-      { label: "Newsletter", href: "/dashboard/newsletter", icon: Mail },
-      { label: "Blog CMS", href: "/dashboard/blog", icon: FileText },
-      { label: "Website Pages", href: "/dashboard/pages", icon: Globe },
-      { label: "Media Library", href: "/dashboard/media", icon: ImageIcon },
+      { label: "Enquiries & Chat", href: "/dashboard/messages", icon: MessageSquare, roles: ["SUPER_ADMIN", "ADMIN"] },
+      { label: "Support Tickets", href: "/dashboard/support", icon: LifeBuoy, roles: ["SUPER_ADMIN", "ADMIN"] },
+      { label: "Demo Requests", href: "/dashboard/demo-requests", icon: Sparkles, roles: ["SUPER_ADMIN", "ADMIN"] },
+      { label: "Newsletter", href: "/dashboard/newsletter", icon: Mail, roles: ["SUPER_ADMIN", "ADMIN"] },
+      { label: "Notifications", href: "/dashboard/notifications", icon: Bell, roles: ALL_ADMIN_ROLES },
+      { label: "Blog CMS", href: "/dashboard/blog", icon: FileText, roles: ["SUPER_ADMIN", "ADMIN"] },
+      { label: "Website Pages", href: "/dashboard/pages", icon: Globe, roles: ["SUPER_ADMIN", "ADMIN"] },
+      { label: "Media Library", href: "/dashboard/media", icon: ImageIcon, roles: ALL_ADMIN_ROLES },
+    ],
+  },
+  {
+    group: "Finance & Billing",
+    items: [
+      { label: "Payments & Billing", href: "/dashboard/finance", icon: CreditCard, roles: ["SUPER_ADMIN", "ADMIN"] },
+      { label: "Subscriptions & Plans", href: "/dashboard/subscriptions", icon: Layers, roles: ["SUPER_ADMIN", "ADMIN"] },
     ],
   },
   {
     group: "Analytics & Governance",
     items: [
-      { label: "Reports", href: "/dashboard/reports", icon: FileBarChart2 },
-      { label: "Users & RBAC", href: "/dashboard/users", icon: ShieldCheck },
-      { label: "Settings", href: "/dashboard/settings", icon: Settings },
-      { label: "Audit Logs", href: "/dashboard/audit-logs", icon: ScrollText },
+      { label: "Analytics & Reports", href: "/dashboard/reports", icon: FileBarChart2, roles: ALL_ADMIN_ROLES },
+      { label: "Users", href: "/dashboard/users", icon: Users, roles: ["SUPER_ADMIN", "ADMIN"] },
+      { label: "Administrators", href: "/dashboard/administrators", icon: UserCog, roles: ["SUPER_ADMIN"] },
+      { label: "Roles & Permissions", href: "/dashboard/roles", icon: ShieldCheck, roles: ["SUPER_ADMIN"] },
+      { label: "Security Center", href: "/dashboard/security", icon: ShieldAlert, roles: ["SUPER_ADMIN"] },
+      { label: "Audit Logs", href: "/dashboard/audit-logs", icon: ScrollText, roles: ["SUPER_ADMIN"] },
+      { label: "System Health", href: "/dashboard/health", icon: Activity, roles: ["SUPER_ADMIN"] },
+      { label: "Settings", href: "/dashboard/settings", icon: Settings, roles: ["SUPER_ADMIN", "ADMIN"] },
     ],
   },
-] as const;
+  // Dedicated non-admin role workspaces
+  {
+    group: "Workspace",
+    items: [
+      { label: "Exhibitor Hub", href: "/exhibitor", icon: Store, roles: ["EXHIBITOR"] },
+      { label: "My Events & Tickets", href: "/my-events", icon: Ticket, roles: ["ATTENDEE", "EXHIBITOR"] },
+      { label: "Browse Events", href: "/events", icon: CalendarDays, roles: ["ATTENDEE", "EXHIBITOR"] },
+      { label: "Networking Hub", href: "/networking", icon: Network, roles: ["ATTENDEE", "EXHIBITOR"] },
+    ],
+  },
+];
 
 interface AdminNotification {
   id: string;
@@ -93,6 +148,44 @@ interface AdminNotification {
   createdAt: string;
 }
 
+const ROUTE_TITLES: Record<string, string> = {
+  "/dashboard": "Platform Overview",
+  "/dashboard/users": "Users Directory",
+  "/dashboard/administrators": "Administrators",
+  "/dashboard/events": "Events",
+  "/dashboard/organizations": "Organizations",
+  "/dashboard/organizers": "Event Organizers",
+  "/dashboard/attendees": "Attendees",
+  "/dashboard/exhibitors": "Exhibitors",
+  "/dashboard/sponsors": "Sponsors",
+  "/dashboard/registrations": "Registrations",
+  "/dashboard/sessions": "Sessions",
+  "/dashboard/speakers": "Speakers",
+  "/dashboard/polls": "Live Polls",
+  "/dashboard/networking": "Networking",
+  "/dashboard/blog": "Blog CMS",
+  "/dashboard/pages": "Website Pages & SEO",
+  "/dashboard/media": "Media Library",
+  "/dashboard/finance": "Payments & Billing",
+  "/dashboard/subscriptions": "Subscriptions & Plans",
+  "/dashboard/reports": "Analytics & Reports",
+  "/dashboard/notifications": "Notifications & Announcements",
+  "/dashboard/messages": "Enquiries & Chat",
+  "/dashboard/support": "Support Tickets",
+  "/dashboard/demo-requests": "Demo Requests",
+  "/dashboard/newsletter": "Newsletter",
+  "/dashboard/roles": "Roles & Permissions",
+  "/dashboard/audit-logs": "Audit Logs",
+  "/dashboard/security": "Security Center",
+  "/dashboard/health": "Integrations & System Health",
+  "/dashboard/settings": "Platform Settings",
+  "/exhibitor": "Exhibitor Workspace",
+  "/my-events": "My Events & QR Tickets",
+  "/networking": "Networking Hub",
+};
+
+const COLLAPSE_KEY = "tillu-sidebar-collapsed";
+
 export function DashboardShell({
   user,
   children,
@@ -101,14 +194,68 @@ export function DashboardShell({
   children: ReactNode;
 }) {
   const pathname = usePathname();
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const router = useRouter();
   const { theme, toggleTheme } = useTheme();
   const isDark = theme === "dark";
+  const roleKey = (user.role as RoleKey) || "ATTENDEE";
 
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
+  const [closedGroups, setClosedGroups] = useState<Record<string, boolean>>({});
   const [notifOpen, setNotifOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
   const [notifications, setNotifications] = useState<AdminNotification[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
+
   const notifRef = useRef<HTMLDivElement>(null);
+  const profileRef = useRef<HTMLDivElement>(null);
+  const searchRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    try {
+      if (window.localStorage.getItem(COLLAPSE_KEY) === "1") {
+        Promise.resolve().then(() => setCollapsed(true));
+      }
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  function toggleCollapsed() {
+    setCollapsed((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem(COLLAPSE_KEY, next ? "1" : "0");
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  }
+
+  const visibleGroups = useMemo(
+    () =>
+      NAV_GROUPS.map((g) => ({
+        group: g.group,
+        items: g.items.filter((item) => item.roles.includes(roleKey)),
+      })).filter((g) => g.items.length > 0),
+    [roleKey]
+  );
+
+  const allVisibleItems = useMemo(
+    () => visibleGroups.flatMap((g) => g.items.map((item) => ({ ...item, group: g.group }))),
+    [visibleGroups]
+  );
+
+  const searchMatches = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return allVisibleItems.slice(0, 6);
+    return allVisibleItems
+      .filter((i) => i.label.toLowerCase().includes(q) || i.group.toLowerCase().includes(q))
+      .slice(0, 8);
+  }, [allVisibleItems, searchQuery]);
 
   useEffect(() => {
     let active = true;
@@ -127,12 +274,25 @@ export function DashboardShell({
 
   useEffect(() => {
     const onDocClick = (e: MouseEvent) => {
-      if (notifRef.current && !notifRef.current.contains(e.target as Node)) {
+      const target = e.target as Node;
+      if (notifRef.current && !notifRef.current.contains(target)) setNotifOpen(false);
+      if (profileRef.current && !profileRef.current.contains(target)) setProfileOpen(false);
+      if (searchRef.current && !searchRef.current.contains(target)) setSearchOpen(false);
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
         setNotifOpen(false);
+        setProfileOpen(false);
+        setSearchOpen(false);
+        setSidebarOpen(false);
       }
     };
     document.addEventListener("mousedown", onDocClick);
-    return () => document.removeEventListener("mousedown", onDocClick);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onDocClick);
+      document.removeEventListener("keydown", onKeyDown);
+    };
   }, []);
 
   async function markNotificationRead(id?: string, markAll = false) {
@@ -149,219 +309,292 @@ export function DashboardShell({
       );
       setUnreadCount((prev) => (markAll ? 0 : Math.max(0, prev - 1)));
     } catch {
-      // ignore network glitches silently
+      // ignore network glitches
     }
   }
 
-  const navContent = (
-    <nav
-      aria-label="Dashboard Sidebar"
-      className="tillu-admin-scroll flex-1 space-y-4 overflow-y-auto px-3 py-4"
-    >
-      {DASHBOARD_NAV_GROUPS.map((section, groupIdx) => (
-        <div key={section.group} className="space-y-1">
-          <div className="flex items-center justify-between px-3 pt-1">
-            <span
-              className={cn(
-                "text-[10px] font-bold uppercase tracking-[0.14em]",
-                isDark ? "text-[#BBA6EF]/75" : "text-[#6B6380]"
-              )}
-            >
-              {section.group}
-            </span>
-            {groupIdx === 0 && (
-              <span
-                aria-hidden="true"
-                className="inline-flex items-center gap-1 rounded-full bg-emerald-500/12 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-300"
-              >
-                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" />
-                Live
-              </span>
-            )}
-          </div>
-          <div className="space-y-0.5">
-            {section.items.map((item) => {
-              const Icon = item.icon;
-              const active =
-                item.href === "/dashboard"
-                  ? pathname === "/dashboard"
-                  : pathname.startsWith(item.href);
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  onClick={() => setSidebarOpen(false)}
-                  aria-current={active ? "page" : undefined}
-                  className={cn(
-                    "tillu-sidebar-link group relative flex items-center justify-between gap-2 overflow-hidden rounded-xl px-2.5 py-1.5 text-xs sm:text-[13px] font-medium transition-all duration-200",
-                    active
-                      ? isDark
-                        ? "text-[#08091F]"
-                        : "text-white"
-                      : isDark
-                        ? "text-[#C9C1E8] hover:bg-[#32105E]/70 hover:text-[#F0DCA9] hover:translate-x-0.5"
-                        : "text-[#3B3744] hover:bg-[#F3EAFF] hover:text-[#20043E] hover:translate-x-0.5"
-                  )}
+  const initials = (user.name || user.email || "U")
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase() || "")
+    .join("");
+
+  const roleBadgeLabel =
+    roleKey === "SUPER_ADMIN"
+      ? "Super Admin"
+      : roleKey === "ADMIN"
+        ? "Admin"
+        : roleKey === "EVENT_ORGANIZER"
+          ? "Organizer"
+          : roleKey === "EXHIBITOR"
+            ? "Exhibitor"
+            : "Attendee";
+
+  const portalTitle =
+    roleKey === "SUPER_ADMIN"
+      ? "Control Center"
+      : roleKey === "ADMIN"
+        ? "Admin Console"
+        : roleKey === "EVENT_ORGANIZER"
+          ? "Organizer Studio"
+          : roleKey === "EXHIBITOR"
+            ? "Exhibitor Hub"
+            : "Attendee Portal";
+
+  const currentPageTitle = ROUTE_TITLES[pathname] || "Workspace";
+
+  function isRouteActive(item: NavItem) {
+    if (item.exact) return pathname === item.href;
+    return pathname === item.href || pathname.startsWith(`${item.href}/`);
+  }
+
+  function toggleGroup(groupName: string) {
+    setClosedGroups((prev) => ({ ...prev, [groupName]: !prev[groupName] }));
+  }
+
+  function renderNavList(isCollapsed: boolean) {
+    return (
+      <nav
+        aria-label="Dashboard Sidebar"
+        className="adm-sidebar-scroll flex-1 space-y-2.5 overflow-y-auto px-2.5 py-3"
+      >
+        {visibleGroups.map((section) => {
+          const isGroupClosed = !isCollapsed && Boolean(closedGroups[section.group]);
+          return (
+            <div key={section.group} className="space-y-0.5">
+              {!isCollapsed && (
+                <button
+                  type="button"
+                  onClick={() => toggleGroup(section.group)}
+                  aria-expanded={!isGroupClosed}
+                  className="flex w-full items-center justify-between rounded-lg px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.13em] cursor-pointer transition-colors hover:opacity-100 opacity-90"
+                  style={{ color: "var(--adm-group-label)" }}
                 >
-                  {active && (
-                    <motion.span
-                      layoutId="dashboard-sidebar-pill"
-                      transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                      aria-hidden="true"
-                      className={cn(
-                        "absolute inset-0 rounded-xl shadow-sm",
-                        isDark
-                          ? "bg-gradient-to-r from-[#AA874B] via-[#D8B978] to-[#F0DCA9] shadow-[0_8px_22px_-8px_rgba(216,185,120,0.65)]"
-                          : "bg-gradient-to-r from-[#351064] via-[#46167F] to-[#54238A] shadow-[0_10px_22px_-10px_rgba(53,16,100,0.65)]"
-                      )}
-                    />
-                  )}
-                  <span className="relative z-10 flex min-w-0 items-center gap-2.5">
-                    <span
-                      className={cn(
-                        "inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition-all duration-200 group-hover:scale-105",
-                        active
-                          ? isDark
-                            ? "bg-[#08091F]/15 text-[#08091F]"
-                            : "bg-white/15 text-[#FFC400]"
-                          : isDark
-                            ? "bg-[#210B42]/80 text-[#BBA6EF] group-hover:bg-[#54238A]/70 group-hover:text-[#F0DCA9]"
-                            : "bg-[#F5ECFF] text-[#54238A] group-hover:bg-[#EAD5FF] group-hover:text-[#20043E]"
-                      )}
-                    >
-                      <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                    </span>
-                    <span
-                      className={cn(
-                        "truncate",
-                        active && isDark ? "font-bold text-[#08091F]" : active ? "font-semibold" : ""
-                      )}
-                    >
-                      {item.label}
-                    </span>
-                  </span>
-                  <ChevronRight
-                    aria-hidden="true"
+                  <span className="truncate">{section.group}</span>
+                  <ChevronDown
                     className={cn(
-                      "relative z-10 h-3.5 w-3.5 shrink-0 transition-all duration-200",
-                      active
-                        ? isDark
-                          ? "opacity-90 text-[#08091F]"
-                          : "opacity-90 text-[#FFC400]"
-                        : "opacity-0 -translate-x-1 group-hover:opacity-75 group-hover:translate-x-0"
+                      "h-3 w-3 shrink-0 transition-transform duration-150",
+                      isGroupClosed ? "-rotate-90" : "rotate-0"
                     )}
+                    aria-hidden="true"
                   />
-                </Link>
-              );
-            })}
-          </div>
-        </div>
-      ))}
-    </nav>
-  );
+                </button>
+              )}
+              {!isGroupClosed && (
+                <div className="space-y-0.5">
+                  {section.items.map((item) => {
+                    const Icon = item.icon;
+                    const active = isRouteActive(item);
+                    return (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        title={isCollapsed ? item.label : undefined}
+                        aria-label={isCollapsed ? item.label : undefined}
+                        aria-current={active ? "page" : undefined}
+                        onClick={() => setSidebarOpen(false)}
+                        className={cn(
+                          "adm-nav-item group relative flex items-center rounded-xl text-[12.5px] font-medium transition-colors duration-150",
+                          isCollapsed ? "justify-center px-2 py-2" : "justify-between gap-2 px-2 py-1.5"
+                        )}
+                        style={{
+                          backgroundColor: active ? "var(--adm-accent)" : "transparent",
+                          color: active ? "var(--adm-accent-contrast)" : "var(--adm-text)",
+                        }}
+                      >
+                        <span className={cn("flex min-w-0 items-center", isCollapsed ? "justify-center" : "gap-2")}>
+                          <span
+                            className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg transition-colors"
+                            style={{
+                              backgroundColor: active ? "var(--adm-accent-icon-bg)" : "var(--adm-accent-soft)",
+                              color: active ? "var(--adm-accent-contrast)" : "var(--adm-accent)",
+                            }}
+                          >
+                            <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                          </span>
+                          {!isCollapsed && (
+                            <span className={cn("truncate", active ? "font-semibold" : "font-medium")}>
+                              {item.label}
+                            </span>
+                          )}
+                        </span>
+                        {!isCollapsed && active && (
+                          <ChevronRight
+                            className="h-3.5 w-3.5 shrink-0"
+                            style={{ color: "var(--adm-accent-contrast)" }}
+                            aria-hidden="true"
+                          />
+                        )}
+                      </Link>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </nav>
+    );
+  }
 
   return (
     <div
-      className={cn(
-        "tillu-dashboard-shell relative flex min-h-screen transition-colors duration-300",
-        isDark
-          ? "bg-gradient-to-br from-[#050612] via-[#0B0924] to-[#1A0838]"
-          : "bg-gradient-to-br from-[#FBF9FF] via-[#F5EEFF] to-[#EFE4FF]"
-      )}
+      className="tillu-dashboard-shell relative flex min-h-screen transition-colors duration-200"
+      style={{ backgroundColor: "var(--adm-bg)", color: "var(--adm-text)" }}
     >
-      {/* Professional Atmospheric Admin Background Layers */}
-      <div
-        aria-hidden="true"
-        className="tillu-fine-grid tillu-admin-grid-drift pointer-events-none fixed inset-0 z-0 opacity-85"
-      />
-      <div
-        aria-hidden="true"
-        className={cn(
-          "tillu-ambient-sweep pointer-events-none fixed -top-28 right-[-8%] z-0 h-[460px] w-[460px] rounded-full blur-[120px]",
-          isDark ? "bg-[#54238A]/35" : "bg-[#DFC4FF]/65"
-        )}
-      />
-      <div
-        aria-hidden="true"
-        className={cn(
-          "tillu-ambient-sweep pointer-events-none fixed -bottom-28 left-[16%] z-0 h-[400px] w-[400px] rounded-full blur-[120px]",
-          isDark ? "bg-[#D8B978]/14" : "bg-[#F3EAFF]/90"
-        )}
-      />
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 1440 900"
-        preserveAspectRatio="none"
-        className={cn(
-          "pointer-events-none fixed inset-0 z-0 h-full w-full",
-          isDark ? "opacity-55" : "opacity-45"
-        )}
-      >
-        <defs>
-          <linearGradient id="adminRibbonPurple" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor={isDark ? "#54238A" : "#C9A7FF"} stopOpacity="0" />
-            <stop offset="50%" stopColor={isDark ? "#BBA6EF" : "#8060C9"} stopOpacity={isDark ? "0.55" : "0.42"} />
-            <stop offset="100%" stopColor={isDark ? "#D8B978" : "#D6B36A"} stopOpacity="0" />
-          </linearGradient>
-          <linearGradient id="adminRibbonGold" x1="100%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor={isDark ? "#F0DCA9" : "#D8B978"} stopOpacity="0" />
-            <stop offset="50%" stopColor={isDark ? "#D8B978" : "#B68CE8"} stopOpacity={isDark ? "0.45" : "0.32"} />
-            <stop offset="100%" stopColor={isDark ? "#54238A" : "#EAD5FF"} stopOpacity="0" />
-          </linearGradient>
-        </defs>
-        <path
-          d="M -60 220 Q 380 80 760 240 T 1500 180"
-          fill="none"
-          stroke="url(#adminRibbonPurple)"
-          strokeWidth="2"
-          className="tillu-ribbon-flow"
-        />
-        <path
-          d="M -80 620 Q 420 460 880 630 T 1520 560"
-          fill="none"
-          stroke="url(#adminRibbonGold)"
-          strokeWidth="1.75"
-          className="tillu-ribbon-flow"
-        />
-        <path
-          d="M 180 900 Q 620 480 1120 340 T 1500 80"
-          fill="none"
-          stroke="url(#adminRibbonPurple)"
-          strokeWidth="1.25"
-          className="tillu-ribbon-flow"
-        />
-      </svg>
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 z-20 border-r border-[#E7E1F0] bg-gradient-to-b from-white via-[#FCF9FF] to-[#F6F0FF] shadow-[4px_0_24px_-16px_rgba(32,4,62,0.12)]">
-        <div className="flex h-16 items-center justify-between border-b border-[#EFEBF5] px-5">
-          <Link href="/" aria-label="Tillu Public Website" className="transition-transform duration-200 hover:scale-[1.03]">
-            <TilluLogo light={isDark} />
+      <aside
+        className={cn(
+          "hidden lg:flex lg:flex-col lg:fixed lg:inset-y-0 z-30 border-r transition-[width] duration-200",
+          collapsed ? "lg:w-[76px]" : "lg:w-64"
+        )}
+        style={{
+          backgroundColor: "var(--adm-sidebar)",
+          borderColor: "var(--adm-border)",
+          color: "var(--adm-text)",
+        }}
+      >
+        <div
+          className={cn(
+            "flex h-16 items-center border-b px-3.5",
+            collapsed ? "justify-center" : "justify-between gap-2"
+          )}
+          style={{ borderColor: "var(--adm-border)" }}
+        >
+          <Link
+            href={roleKey === "ATTENDEE" ? "/my-events" : roleKey === "EXHIBITOR" ? "/exhibitor" : "/dashboard"}
+            aria-label="Tillu Home"
+            className="flex min-w-0 items-center"
+          >
+            <TilluLogo light={isDark} compact={collapsed} className={collapsed ? "" : "scale-[0.86] origin-left"} />
           </Link>
-          <span
-            className={cn(
-              "rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider",
-              isDark
-                ? "bg-[#D8B978]/15 text-[#F0DCA9] border border-[#D8B978]/30"
-                : "bg-[#F3EAFF] text-[#351064] border border-[#DFD6EE]"
-            )}
-          >
-            Admin
-          </span>
+          {!collapsed && (
+            <button
+              type="button"
+              onClick={toggleCollapsed}
+              aria-label="Collapse sidebar"
+              title="Collapse sidebar"
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border cursor-pointer transition-colors"
+              style={{
+                borderColor: "var(--adm-border)",
+                backgroundColor: "var(--adm-card)",
+                color: "var(--adm-muted)",
+              }}
+            >
+              <PanelLeftClose className="h-4 w-4" aria-hidden="true" />
+            </button>
+          )}
         </div>
-        {navContent}
-        <div className="border-t border-[#EFEBF5] p-4">
-          <div className="rounded-xl border border-[#EFEBF5] bg-[#F8F7FA] p-3 text-xs transition-all duration-200 hover:border-[#54238A]/30 hover:shadow-xs">
-            <p className="font-bold text-[#20043E] truncate">{user.name}</p>
-            <p className="text-[#5B5866] truncate">{user.roleLabel}</p>
+
+        {collapsed && (
+          <div className="flex justify-center pt-2.5">
+            <button
+              type="button"
+              onClick={toggleCollapsed}
+              aria-label="Expand sidebar"
+              title="Expand sidebar"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border cursor-pointer transition-colors"
+              style={{
+                borderColor: "var(--adm-border)",
+                backgroundColor: "var(--adm-card)",
+                color: "var(--adm-muted)",
+              }}
+            >
+              <PanelLeftOpen className="h-4 w-4" aria-hidden="true" />
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={() => signOut({ callbackUrl: "/login" })}
-            className="mt-2.5 flex w-full items-center justify-center gap-2 rounded-xl border border-[#DFD6EE] px-3 py-2 text-xs font-semibold text-[#351064] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#F5ECFF] hover:shadow-xs active:scale-[0.98] cursor-pointer"
-          >
-            <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-            Sign Out
-          </button>
+        )}
+
+        {renderNavList(collapsed)}
+
+        {/* Sidebar Footer: Profile, Theme & Sign Out */}
+        <div
+          className="border-t p-3 space-y-2"
+          style={{ borderColor: "var(--adm-border)" }}
+        >
+          {!collapsed ? (
+            <div
+              className="flex items-center gap-2.5 rounded-xl border p-2.5"
+              style={{
+                backgroundColor: "var(--adm-card)",
+                borderColor: "var(--adm-border)",
+              }}
+            >
+              <span
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-bold"
+                style={{
+                  backgroundColor: "var(--adm-accent-soft)",
+                  color: "var(--adm-accent)",
+                }}
+              >
+                {initials}
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-xs font-bold" style={{ color: "var(--adm-text)" }}>
+                  {user.name}
+                </p>
+                <p className="truncate text-[11px] font-medium" style={{ color: "var(--adm-gold)" }}>
+                  {roleBadgeLabel}
+                </p>
+              </div>
+            </div>
+          ) : (
+            <div className="flex justify-center" title={`${user.name} (${roleBadgeLabel})`}>
+              <span
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full text-xs font-bold"
+                style={{
+                  backgroundColor: "var(--adm-accent-soft)",
+                  color: "var(--adm-accent)",
+                }}
+              >
+                {initials}
+              </span>
+            </div>
+          )}
+
+          <div className={cn("flex gap-1.5", collapsed ? "flex-col items-center" : "items-center")}>
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+              title={isDark ? "Switch to light mode" : "Switch to dark mode"}
+              className={cn(
+                "inline-flex items-center justify-center gap-1.5 rounded-xl border text-xs font-semibold cursor-pointer transition-colors",
+                collapsed ? "h-9 w-9" : "flex-1 py-2 px-2.5"
+              )}
+              style={{
+                borderColor: "var(--adm-border)",
+                backgroundColor: "var(--adm-card)",
+                color: "var(--adm-text)",
+              }}
+            >
+              {isDark ? (
+                <Sun className="h-3.5 w-3.5" style={{ color: "var(--adm-gold)" }} aria-hidden="true" />
+              ) : (
+                <Moon className="h-3.5 w-3.5" style={{ color: "var(--adm-accent)" }} aria-hidden="true" />
+              )}
+              {!collapsed && <span>{isDark ? "Light" : "Dark"}</span>}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => signOut({ callbackUrl: "/login" })}
+              aria-label="Sign Out"
+              title="Sign Out"
+              className={cn(
+                "inline-flex items-center justify-center gap-1.5 rounded-xl border text-xs font-semibold cursor-pointer transition-colors",
+                collapsed ? "h-9 w-9" : "flex-1 py-2 px-2.5"
+              )}
+              style={{
+                borderColor: "var(--adm-border)",
+                backgroundColor: "var(--adm-card)",
+                color: "var(--adm-text)",
+              }}
+            >
+              <LogOut className="h-3.5 w-3.5" style={{ color: "var(--adm-muted)" }} aria-hidden="true" />
+              {!collapsed && <span>Sign Out</span>}
+            </button>
+          </div>
         </div>
       </aside>
 
@@ -375,33 +608,69 @@ export function DashboardShell({
             className="fixed inset-0 z-50 lg:hidden flex"
           >
             <div
-              className="fixed inset-0 bg-[#16032C]/55 backdrop-blur-xs"
+              className="fixed inset-0 bg-black/50 backdrop-blur-[2px]"
               onClick={() => setSidebarOpen(false)}
             />
             <motion.aside
               initial={{ x: "-100%" }}
               animate={{ x: 0 }}
               exit={{ x: "-100%" }}
-              transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-              className="relative z-10 flex w-72 max-w-[85vw] flex-col bg-white shadow-xl"
+              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+              className="relative z-10 flex w-72 max-w-[85vw] flex-col border-r shadow-2xl"
+              style={{
+                backgroundColor: "var(--adm-sidebar)",
+                borderColor: "var(--adm-border)",
+                color: "var(--adm-text)",
+              }}
             >
-              <div className="flex h-16 items-center justify-between border-b border-[#EFEBF5] px-5">
-                <TilluLogo light={isDark} />
+              <div
+                className="flex h-16 items-center justify-between border-b px-4"
+                style={{ borderColor: "var(--adm-border)" }}
+              >
+                <TilluLogo light={isDark} className="scale-[0.86] origin-left" />
                 <button
                   type="button"
                   aria-label="Close sidebar"
                   onClick={() => setSidebarOpen(false)}
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-[#351064]"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-lg border cursor-pointer"
+                  style={{
+                    borderColor: "var(--adm-border)",
+                    color: "var(--adm-text)",
+                  }}
                 >
                   <X className="h-5 w-5" />
                 </button>
               </div>
-              {navContent}
-              <div className="border-t border-[#EFEBF5] p-4">
+              {renderNavList(false)}
+              <div className="border-t p-3 space-y-2" style={{ borderColor: "var(--adm-border)" }}>
+                <div
+                  className="flex items-center gap-2.5 rounded-xl border p-2.5"
+                  style={{ backgroundColor: "var(--adm-card)", borderColor: "var(--adm-border)" }}
+                >
+                  <span
+                    className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold"
+                    style={{ backgroundColor: "var(--adm-accent-soft)", color: "var(--adm-accent)" }}
+                  >
+                    {initials}
+                  </span>
+                  <div className="min-w-0">
+                    <p className="truncate text-xs font-bold" style={{ color: "var(--adm-text)" }}>
+                      {user.name}
+                    </p>
+                    <p className="truncate text-[11px]" style={{ color: "var(--adm-gold)" }}>
+                      {roleBadgeLabel}
+                    </p>
+                  </div>
+                </div>
                 <button
                   type="button"
                   onClick={() => signOut({ callbackUrl: "/login" })}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#DFD6EE] px-3 py-2 text-xs font-semibold text-[#351064]"
+                  className="flex w-full items-center justify-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold cursor-pointer"
+                  style={{
+                    borderColor: "var(--adm-border)",
+                    backgroundColor: "var(--adm-card)",
+                    color: "var(--adm-text)",
+                  }}
                 >
                   <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
                   Sign Out
@@ -413,42 +682,144 @@ export function DashboardShell({
       </AnimatePresence>
 
       {/* Main Content Area */}
-      <div className="relative z-10 flex flex-1 flex-col lg:pl-64 min-w-0">
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-2 border-b border-[#E7E1F0] bg-white/90 px-4 backdrop-blur-xl sm:px-6 lg:px-8">
+      <div
+        className={cn(
+          "relative z-10 flex flex-1 flex-col min-w-0 transition-[padding] duration-200",
+          collapsed ? "lg:pl-[76px]" : "lg:pl-64"
+        )}
+      >
+        {/* Sticky Enterprise Header */}
+        <header
+          className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b px-4 backdrop-blur-md sm:px-6 lg:px-8"
+          style={{
+            backgroundColor: "var(--adm-header-bg)",
+            borderColor: "var(--adm-border)",
+            color: "var(--adm-text)",
+          }}
+        >
           <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
               aria-label="Open dashboard menu"
-              className="lg:hidden inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#E7E1F0] text-[#351064] transition-transform hover:scale-105 active:scale-95"
+              className="lg:hidden inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border cursor-pointer"
+              style={{
+                borderColor: "var(--adm-border)",
+                backgroundColor: "var(--adm-card)",
+                color: "var(--adm-text)",
+              }}
             >
               <Menu className="h-5 w-5" />
             </button>
             <div className="min-w-0">
-              <p className="truncate text-xs font-semibold uppercase tracking-wider text-[#351064]">
-                Tillu Admin Control Center
+              <div className="flex items-center gap-1.5 text-[11px] font-medium" style={{ color: "var(--adm-muted)" }}>
+                <span className="truncate">Tillu</span>
+                <span aria-hidden="true">/</span>
+                <span className="truncate font-semibold" style={{ color: "var(--adm-gold)" }}>
+                  {portalTitle}
+                </span>
+              </div>
+              <p className="truncate text-sm font-bold leading-tight" style={{ color: "var(--adm-text)" }}>
+                {currentPageTitle}
               </p>
             </div>
           </div>
 
-          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-            {/* Notification Center Bell */}
+          <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
+            {/* Global Route Search */}
+            <div className="relative hidden md:block" ref={searchRef}>
+              <div className="relative">
+                <Search
+                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5"
+                  style={{ color: "var(--adm-muted)" }}
+                  aria-hidden="true"
+                />
+                <input
+                  type="search"
+                  value={searchQuery}
+                  onFocus={() => setSearchOpen(true)}
+                  onChange={(e) => {
+                    setSearchQuery(e.target.value);
+                    setSearchOpen(true);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && searchMatches[0]) {
+                      router.push(searchMatches[0].href);
+                      setSearchOpen(false);
+                      setSearchQuery("");
+                    }
+                  }}
+                  placeholder="Jump to module..."
+                  aria-label="Jump to dashboard module"
+                  className="h-9 w-48 lg:w-60 rounded-full border pl-8 pr-3 text-xs focus:outline-none"
+                  style={{
+                    backgroundColor: "var(--adm-card)",
+                    borderColor: "var(--adm-border)",
+                    color: "var(--adm-text)",
+                  }}
+                />
+              </div>
+
+              {searchOpen && (
+                <div
+                  className="absolute right-0 mt-2 w-64 rounded-2xl border p-1.5 shadow-xl z-50"
+                  style={{
+                    backgroundColor: "var(--adm-card)",
+                    borderColor: "var(--adm-border)",
+                  }}
+                >
+                  {searchMatches.length === 0 ? (
+                    <p className="px-3 py-4 text-center text-xs" style={{ color: "var(--adm-muted)" }}>
+                      No matching modules.
+                    </p>
+                  ) : (
+                    searchMatches.map((m) => {
+                      const Icon = m.icon;
+                      return (
+                        <button
+                          key={m.href}
+                          type="button"
+                          onClick={() => {
+                            router.push(m.href);
+                            setSearchOpen(false);
+                            setSearchQuery("");
+                          }}
+                          className="adm-menu-item flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs transition-colors cursor-pointer"
+                          style={{ color: "var(--adm-text)" }}
+                        >
+                          <Icon className="h-3.5 w-3.5 shrink-0" style={{ color: "var(--adm-accent)" }} />
+                          <span className="truncate font-medium">{m.label}</span>
+                          <span className="ml-auto text-[10px]" style={{ color: "var(--adm-muted)" }}>
+                            {m.group}
+                          </span>
+                        </button>
+                      );
+                    })
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* Notification Bell */}
             <div className="relative" ref={notifRef}>
               <button
                 type="button"
                 onClick={() => setNotifOpen((o) => !o)}
-                aria-label="Toggle admin notifications"
+                aria-label="Toggle notifications"
                 aria-expanded={notifOpen}
-                className={cn(
-                  "relative inline-flex h-9 w-9 items-center justify-center rounded-full border transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D8B978]",
-                  isDark
-                    ? "border-[#D8B978]/35 bg-[#210B42] text-[#F0DCA9] hover:bg-[#32105E]"
-                    : "border-[#DFD6EE] bg-[#F8F7FA] text-[#351064] hover:bg-[#EAD5FF]/50"
-                )}
+                className="relative inline-flex h-9 w-9 items-center justify-center rounded-full border cursor-pointer transition-colors"
+                style={{
+                  borderColor: "var(--adm-border)",
+                  backgroundColor: "var(--adm-card)",
+                  color: "var(--adm-text)",
+                }}
               >
                 <Bell className="h-4 w-4" aria-hidden="true" />
                 {unreadCount > 0 && (
-                  <span className="absolute -right-1 -top-1 inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#DB2777] px-1 text-[10px] font-bold text-white">
+                  <span
+                    className="absolute -right-1 -top-1 inline-flex h-4 min-w-[16px] items-center justify-center rounded-full px-1 text-[10px] font-bold"
+                    style={{ backgroundColor: "var(--adm-gold)", color: "#140a2a" }}
+                  >
                     {unreadCount > 9 ? "9+" : unreadCount}
                   </span>
                 )}
@@ -456,52 +827,43 @@ export function DashboardShell({
 
               {notifOpen && (
                 <div
-                  className={cn(
-                    "absolute right-0 mt-2 w-80 max-w-[90vw] rounded-2xl border p-3 shadow-xl z-50",
-                    isDark
-                      ? "border-[#D8B978]/25 bg-[#10102D] text-[#F7F4FC]"
-                      : "border-[#E7E1F0] bg-white text-[#20043E]"
-                  )}
+                  className="absolute right-0 mt-2 w-80 max-w-[90vw] rounded-2xl border p-3 shadow-xl z-50"
+                  style={{
+                    backgroundColor: "var(--adm-card)",
+                    borderColor: "var(--adm-border)",
+                    color: "var(--adm-text)",
+                  }}
                 >
-                  <div className="flex items-center justify-between border-b border-current/10 pb-2 mb-2">
-                    <span className="text-xs font-bold uppercase tracking-wider">
-                      Notification Center
-                    </span>
+                  <div
+                    className="flex items-center justify-between border-b pb-2 mb-2"
+                    style={{ borderColor: "var(--adm-border)" }}
+                  >
+                    <span className="text-xs font-bold uppercase tracking-wider">Notifications</span>
                     {unreadCount > 0 && (
                       <button
                         type="button"
                         onClick={() => markNotificationRead(undefined, true)}
-                        className={cn(
-                          "inline-flex items-center gap-1 text-[11px] font-semibold hover:underline cursor-pointer",
-                          isDark ? "text-[#F0DCA9]" : "text-[#54238A]"
-                        )}
+                        className="inline-flex items-center gap-1 text-[11px] font-semibold hover:underline cursor-pointer"
+                        style={{ color: "var(--adm-accent)" }}
                       >
                         <CheckCheck className="h-3.5 w-3.5" aria-hidden="true" /> Mark all read
                       </button>
                     )}
                   </div>
                   {notifications.length === 0 ? (
-                    <p
-                      className={cn(
-                        "py-6 text-center text-xs",
-                        isDark ? "text-[#C9C1E8]" : "text-[#5B5866]"
-                      )}
-                    >
-                      No notifications yet. New enquiries and subscriptions appear here automatically.
+                    <p className="py-6 text-center text-xs" style={{ color: "var(--adm-muted)" }}>
+                      No notifications yet.
                     </p>
                   ) : (
                     <ul className="max-h-72 space-y-1.5 overflow-y-auto">
                       {notifications.map((n) => (
                         <li
                           key={n.id}
-                          className={cn(
-                            "rounded-xl border p-2.5 text-xs transition-colors",
-                            n.readAt
-                              ? "border-transparent opacity-75"
-                              : isDark
-                                ? "border-[#D8B978]/25 bg-[#210B42]/75"
-                                : "border-[#EAD5FF] bg-[#F8F4FF]"
-                          )}
+                          className="rounded-xl border p-2.5 text-xs"
+                          style={{
+                            borderColor: n.readAt ? "transparent" : "var(--adm-border)",
+                            backgroundColor: n.readAt ? "transparent" : "var(--adm-accent-soft)",
+                          }}
                         >
                           <div className="flex items-start justify-between gap-2">
                             <Link
@@ -511,6 +873,7 @@ export function DashboardShell({
                                 setNotifOpen(false);
                               }}
                               className="font-bold hover:underline"
+                              style={{ color: "var(--adm-text)" }}
                             >
                               {n.title}
                             </Link>
@@ -519,13 +882,16 @@ export function DashboardShell({
                                 type="button"
                                 onClick={() => markNotificationRead(n.id)}
                                 className="shrink-0 text-[10px] font-semibold underline cursor-pointer"
+                                style={{ color: "var(--adm-accent)" }}
                               >
                                 Read
                               </button>
                             )}
                           </div>
-                          <p className="mt-1 text-[11px] opacity-85 line-clamp-2">{n.body}</p>
-                          <p className="mt-1 text-[10px] opacity-60">
+                          <p className="mt-1 text-[11px] line-clamp-2" style={{ color: "var(--adm-muted)" }}>
+                            {n.body}
+                          </p>
+                          <p className="mt-1 text-[10px]" style={{ color: "var(--adm-muted)" }}>
                             {formatDateTime(n.createdAt)}
                           </p>
                         </li>
@@ -536,50 +902,123 @@ export function DashboardShell({
               )}
             </div>
 
+            {/* Theme Toggle */}
             <button
               type="button"
               onClick={toggleTheme}
               aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
               aria-pressed={isDark}
-              title={isDark ? "Dark Mode — Switch to Light Mode" : "Light Mode — Switch to Dark Mode"}
-              className={cn(
-                "inline-flex h-9 w-9 items-center justify-center rounded-full border transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D8B978]",
-                isDark
-                  ? "border-[#D8B978]/35 bg-[#210B42] text-[#D8B978] hover:bg-[#32105E]"
-                  : "border-[#DFD6EE] bg-[#F8F7FA] text-[#351064] hover:bg-[#EAD5FF]/50"
-              )}
+              title={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full border cursor-pointer transition-colors"
+              style={{
+                borderColor: "var(--adm-border)",
+                backgroundColor: "var(--adm-card)",
+                color: isDark ? "var(--adm-gold)" : "var(--adm-accent)",
+              }}
             >
-              {isDark ? (
-                <Moon className="h-4 w-4" aria-hidden="true" />
-              ) : (
-                <Sun className="h-4 w-4" aria-hidden="true" />
-              )}
+              {isDark ? <Sun className="h-4 w-4" aria-hidden="true" /> : <Moon className="h-4 w-4" aria-hidden="true" />}
             </button>
 
+            {/* Public Directory Shortcut */}
             <Link
               href="/events"
               aria-label="Live Directory"
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#DFD6EE] bg-[#F8F7FA] px-3 sm:px-3.5 py-1.5 text-xs font-semibold text-[#351064] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#EAD5FF]/50 hover:shadow-xs"
+              className="hidden sm:inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors"
+              style={{
+                borderColor: "var(--adm-border)",
+                backgroundColor: "var(--adm-card)",
+                color: "var(--adm-text)",
+              }}
             >
-              <span className="hidden sm:inline">Live Directory</span>
-              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Public Site</span>
+              <ExternalLink className="h-3.5 w-3.5" style={{ color: "var(--adm-accent)" }} aria-hidden="true" />
             </Link>
-            <span className="hidden md:inline-flex rounded-full bg-[#EAD5FF]/70 px-3 py-1 text-xs font-bold text-[#351064]">
-              {user.roleLabel}
-            </span>
+
+            {/* Profile Dropdown */}
+            <div className="relative" ref={profileRef}>
+              <button
+                type="button"
+                onClick={() => setProfileOpen((o) => !o)}
+                aria-label="Open profile menu"
+                aria-expanded={profileOpen}
+                className="inline-flex items-center gap-2 rounded-full border py-1 pl-1 pr-2.5 text-xs font-semibold cursor-pointer transition-colors"
+                style={{
+                  borderColor: "var(--adm-border)",
+                  backgroundColor: "var(--adm-card)",
+                  color: "var(--adm-text)",
+                }}
+              >
+                <span
+                  className="inline-flex h-7 w-7 items-center justify-center rounded-full text-[11px] font-bold"
+                  style={{
+                    backgroundColor: "var(--adm-accent)",
+                    color: "var(--adm-accent-contrast)",
+                  }}
+                >
+                  {initials}
+                </span>
+                <span className="hidden md:inline max-w-[110px] truncate">{user.name}</span>
+                <ChevronDown className="h-3.5 w-3.5" style={{ color: "var(--adm-muted)" }} aria-hidden="true" />
+              </button>
+
+              {profileOpen && (
+                <div
+                  className="absolute right-0 mt-2 w-60 rounded-2xl border p-2 shadow-xl z-50"
+                  style={{
+                    backgroundColor: "var(--adm-card)",
+                    borderColor: "var(--adm-border)",
+                    color: "var(--adm-text)",
+                  }}
+                >
+                  <div className="border-b px-3 py-2 mb-1" style={{ borderColor: "var(--adm-border)" }}>
+                    <p className="truncate text-xs font-bold">{user.name}</p>
+                    <p className="truncate text-[11px]" style={{ color: "var(--adm-muted)" }}>
+                      {user.email}
+                    </p>
+                    <span
+                      className="mt-1.5 inline-flex rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider"
+                      style={{ backgroundColor: "var(--adm-gold-soft)", color: "var(--adm-gold)" }}
+                    >
+                      {roleBadgeLabel}
+                    </span>
+                  </div>
+                  {(roleKey === "SUPER_ADMIN" || roleKey === "ADMIN") && (
+                    <Link
+                      href="/dashboard/settings"
+                      onClick={() => setProfileOpen(false)}
+                      className="adm-menu-item flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium"
+                      style={{ color: "var(--adm-text)" }}
+                    >
+                      <Settings className="h-3.5 w-3.5" style={{ color: "var(--adm-accent)" }} />
+                      Account &amp; Platform Settings
+                    </Link>
+                  )}
+                  <Link
+                    href="/my-events"
+                    onClick={() => setProfileOpen(false)}
+                    className="adm-menu-item flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium"
+                    style={{ color: "var(--adm-text)" }}
+                  >
+                    <UserIcon className="h-3.5 w-3.5" style={{ color: "var(--adm-accent)" }} />
+                    My Events &amp; Tickets
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => signOut({ callbackUrl: "/login" })}
+                    className="adm-menu-item mt-1 flex w-full items-center gap-2 rounded-xl border-t px-3 py-2 text-xs font-semibold cursor-pointer"
+                    style={{ borderColor: "var(--adm-border)", color: "var(--adm-text)" }}
+                  >
+                    <LogOut className="h-3.5 w-3.5" style={{ color: "var(--adm-muted)" }} />
+                    Sign Out
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
         </header>
 
         <main id="main-content" tabIndex={-1} className="flex-1 p-4 sm:p-6 lg:p-8 min-w-0">
-          <motion.div
-            key={pathname}
-            initial={{ opacity: 0.94, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-            className="tillu-admin-stage"
-          >
-            {children}
-          </motion.div>
+          {children}
         </main>
       </div>
     </div>

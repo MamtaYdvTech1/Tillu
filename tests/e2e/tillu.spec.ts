@@ -129,8 +129,8 @@ test.describe("Tillu SaaS Platform E2E & Responsive Verification", () => {
 
   test("authenticates Super Admin into Dashboard and Attendee into My Events", async ({ page }) => {
     await page.goto("/login");
-    await page.getByRole("textbox", { name: /Email Address/i }).fill("superadmin@tillu.co.uk");
-    await page.getByRole("textbox", { name: /Password/i }).fill("TilluDemo!2026");
+    await page.fill("#login-email", process.env.SEED_SUPER_ADMIN_EMAIL || "superadmin@tillu.co.uk");
+    await page.fill("#login-password", process.env.TEST_DEMO_PASSWORD || process.env.SEED_DEFAULT_PASSWORD || "");
     await page.getByRole("button", { name: /^Sign In$/i }).click();
     await page.waitForURL(/\/events|\/dashboard/);
 

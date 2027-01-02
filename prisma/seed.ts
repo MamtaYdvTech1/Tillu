@@ -61,15 +61,36 @@ async function main() {
     roles.set(roleDef.name, role.id);
   }
 
-  // 2. Development Seed Users
-  const defaultPasswordHash = await bcrypt.hash("TilluDemo!2026", 12);
+  // 2. Development Seed Users (read strictly from environment variables)
+  if (!process.env.SEED_DEFAULT_PASSWORD && typeof process.loadEnvFile === "function") {
+    try {
+      process.loadEnvFile(".env");
+    } catch {
+      // Ignore if .env is absent in CI
+    }
+  }
+
+  const seedPassword = process.env.SEED_DEFAULT_PASSWORD?.trim();
+  if (!seedPassword || seedPassword.length < 8) {
+    throw new Error(
+      "SEED_DEFAULT_PASSWORD environment variable (min 8 chars) is required to run prisma/seed.ts. Never hardcode passwords in source code."
+    );
+  }
+
+  const superAdminEmail = (process.env.SEED_SUPER_ADMIN_EMAIL || "superadmin@tillu.co.uk").trim().toLowerCase();
+  const adminEmail = (process.env.SEED_ADMIN_EMAIL || "admin@tillu.co.uk").trim().toLowerCase();
+  const organizerEmail = (process.env.SEED_ORGANIZER_EMAIL || "organizer@tillu.co.uk").trim().toLowerCase();
+  const exhibitorEmail = (process.env.SEED_EXHIBITOR_EMAIL || "exhibitor@tillu.co.uk").trim().toLowerCase();
+  const attendeeEmail = (process.env.SEED_ATTENDEE_EMAIL || "attendee@tillu.co.uk").trim().toLowerCase();
+
+  const defaultPasswordHash = await bcrypt.hash(seedPassword, 12);
 
   const superAdmin = await prisma.user.upsert({
-    where: { email: "superadmin@tillu.co.uk" },
+    where: { email: superAdminEmail },
     update: {},
     create: {
       name: "Alex Mercer",
-      email: "superadmin@tillu.co.uk",
+      email: superAdminEmail,
       passwordHash: defaultPasswordHash,
       emailVerified: new Date(),
       jobTitle: "Platform Director",
@@ -79,11 +100,11 @@ async function main() {
   });
 
   const adminUser = await prisma.user.upsert({
-    where: { email: "admin@tillu.co.uk" },
+    where: { email: adminEmail },
     update: {},
     create: {
       name: "Hannah Patel",
-      email: "admin@tillu.co.uk",
+      email: adminEmail,
       passwordHash: defaultPasswordHash,
       emailVerified: new Date(),
       jobTitle: "Head of Operations",
@@ -93,11 +114,11 @@ async function main() {
   });
 
   const organizerUser = await prisma.user.upsert({
-    where: { email: "organizer@tillu.co.uk" },
+    where: { email: organizerEmail },
     update: {},
     create: {
       name: "Oliver Bennett",
-      email: "organizer@tillu.co.uk",
+      email: organizerEmail,
       passwordHash: defaultPasswordHash,
       emailVerified: new Date(),
       jobTitle: "Senior Event Producer",
@@ -107,11 +128,11 @@ async function main() {
   });
 
   const exhibitorUser = await prisma.user.upsert({
-    where: { email: "exhibitor@tillu.co.uk" },
+    where: { email: exhibitorEmail },
     update: {},
     create: {
       name: "Priya Nair",
-      email: "exhibitor@tillu.co.uk",
+      email: exhibitorEmail,
       passwordHash: defaultPasswordHash,
       emailVerified: new Date(),
       jobTitle: "Partnerships Lead",
@@ -121,11 +142,11 @@ async function main() {
   });
 
   const attendeeUser = await prisma.user.upsert({
-    where: { email: "attendee@tillu.co.uk" },
+    where: { email: attendeeEmail },
     update: {},
     create: {
       name: "Marcus Wright",
-      email: "attendee@tillu.co.uk",
+      email: attendeeEmail,
       passwordHash: defaultPasswordHash,
       emailVerified: new Date(),
       jobTitle: "VP of Digital Experience",
@@ -562,7 +583,7 @@ async function main() {
         logoUrl: "/logos/tillu-logo.svg",
         bannerUrl: "/images/venue-stand.jpg",
         websiteUrl: "https://tillu.co.uk",
-        contactEmail: "exhibitor@tillu.co.uk",
+        contactEmail: exhibitorEmail,
         industry: "Enterprise AI",
         status: ApprovalStatus.APPROVED,
         booth: {

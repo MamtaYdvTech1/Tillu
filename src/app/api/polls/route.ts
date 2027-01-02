@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { PollStatus } from "@prisma/client";
 import { prisma } from "@/lib/db/prisma";
 import { auth } from "@/lib/auth";
-import { canManageEvents, writeAuditLog } from "@/lib/auth/permissions";
+import { canManageEvents, isAdminRole, writeAuditLog } from "@/lib/auth/permissions";
 import { pollCreateSchema } from "@/lib/validations/schemas";
 import { jsonError, sanitizePlainText } from "@/lib/security/rate-limit";
 import { emitRealtimeEvent } from "@/lib/realtime/emitter";
@@ -104,6 +104,17 @@ export async function PATCH(request: NextRequest) {
 
   if (!body.id || !body.status || !(body.status in PollStatus)) {
     return jsonError("Valid poll id and status are required", 400);
+  }
+
+  const existing = await prisma.poll.findUnique({
+    where: { id: body.id },
+    include: { event: { select: { organizerId: true } } },
+  });
+  if (!existing) {
+    return jsonError("Poll not found", 404);
+  }
+  if (!isAdminRole(session.user.role) && existing.event.organizerId !== session.user.id) {
+    return jsonError("You can only manage polls for events you organize.", 403);
   }
 
   const updated = await prisma.poll.update({

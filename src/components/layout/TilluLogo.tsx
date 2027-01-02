@@ -4,10 +4,11 @@ import { cn } from "@/lib/utils";
 interface TilluLogoProps {
   light?: boolean;
   tone?: "dark" | "light";
+  compact?: boolean;
   className?: string;
 }
 
-export function TilluLogo({ light, tone, className }: TilluLogoProps) {
+export function TilluLogo({ light, tone, compact = false, className }: TilluLogoProps) {
   const uid = useId();
   const isLightMode = tone ? tone === "light" : Boolean(light);
   const frameGradId = `tillu-frame-grad-${uid}`;
@@ -108,22 +109,24 @@ export function TilluLogo({ light, tone, className }: TilluLogoProps) {
         />
       </svg>
 
-      <span
-        className="relative z-10 font-heading text-[27px] sm:text-[28px] font-extrabold tracking-[-0.03em] leading-none transition-opacity duration-200 group-hover:opacity-90"
-        style={{ color: textColor }}
-      >
-        Till
+      {!compact && (
         <span
-          className={cn(
-            "bg-clip-text text-transparent",
-            isLightMode
-              ? "bg-gradient-to-tr from-[#38BDF8] via-[#F472B6] to-[#FFC400]"
-              : "bg-gradient-to-tr from-[#7C3AED] via-[#DB2777] to-[#F59E0B]"
-          )}
+          className="relative z-10 font-heading text-[27px] sm:text-[28px] font-extrabold tracking-[-0.03em] leading-none transition-opacity duration-200 group-hover:opacity-90"
+          style={{ color: textColor }}
         >
-          U
+          Till
+          <span
+            className={cn(
+              "bg-clip-text text-transparent",
+              isLightMode
+                ? "bg-gradient-to-tr from-[#38BDF8] via-[#F472B6] to-[#FFC400]"
+                : "bg-gradient-to-tr from-[#7C3AED] via-[#DB2777] to-[#F59E0B]"
+            )}
+          >
+            U
+          </span>
         </span>
-      </span>
+      )}
     </span>
   );
 }

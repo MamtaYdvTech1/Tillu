@@ -53,6 +53,25 @@ export async function GET(
     return jsonError("Event not found", 404);
   }
 
+  const publicStatuses: EventStatus[] = [
+    EventStatus.PUBLISHED,
+    EventStatus.REGISTRATION_OPEN,
+    EventStatus.LIVE,
+    EventStatus.COMPLETED,
+  ];
+  const isPubliclyVisible =
+    event.visibility === EventVisibility.PUBLIC && publicStatuses.includes(event.status);
+
+  if (!isPubliclyVisible) {
+    const session = await auth();
+    const isAuthorized =
+      session?.user &&
+      (isAdminRole(session.user.role) || event.organizerId === session.user.id);
+    if (!isAuthorized) {
+      return jsonError("Event not found", 404);
+    }
+  }
+
   return NextResponse.json({ event });
 }
 
