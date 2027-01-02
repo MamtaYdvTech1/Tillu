@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db/prisma";
 import { auth } from "@/lib/auth";
-import { isAdminRole, writeAuditLog } from "@/lib/auth/permissions";
+import { isAdminRole, isSuperAdmin, writeAuditLog } from "@/lib/auth/permissions";
 import { jsonError, sanitizePlainText } from "@/lib/security/rate-limit";
 import { getEmailProviderStatus } from "@/lib/email";
 import { getStripeConfigReport } from "@/lib/payments/stripe";
@@ -26,6 +26,7 @@ const DEFAULT_SITE_SETTINGS = {
   notifyOnEnquiry: true,
   notifyOnNewsletter: true,
   enforceStrongPasswords: true,
+  maintenanceMode: false,
   sessionTimeoutHours: 168,
 };
 
@@ -115,22 +116,39 @@ export async function GET() {
     ? (pageSetting.value as typeof DEFAULT_PAGE_METADATA)
     : DEFAULT_PAGE_METADATA;
 
+  const emailStatus = getEmailProviderStatus();
+  const stripeStatus = getStripeConfigReport();
+  const livekitStatus = getLiveKitStatus();
+  const s3Status = getS3Status();
+  const superAdmin = isSuperAdmin(session.user.role);
+
   return NextResponse.json({
     siteConfig: { ...DEFAULT_SITE_SETTINGS, ...savedSite },
     pageMetadata: savedPages,
-    integrations: {
-      email: getEmailProviderStatus(),
-      stripe: getStripeConfigReport(),
-      livekit: getLiveKitStatus(),
-      s3: getS3Status(),
-    },
+    canEditSettings: superAdmin,
+    integrations: superAdmin
+      ? {
+          email: emailStatus,
+          stripe: stripeStatus,
+          livekit: livekitStatus,
+          s3: s3Status,
+        }
+      : {
+          email: { configured: emailStatus.configured, provider: emailStatus.provider },
+          stripe: {
+            configured: stripeStatus.configured,
+            webhookConfigured: stripeStatus.webhookConfigured,
+          },
+          livekit: { configured: livekitStatus.configured },
+          s3: { configured: s3Status.configured },
+        },
   });
 }
 
 export async function PATCH(request: NextRequest) {
   const session = await auth();
-  if (!session?.user || !isAdminRole(session.user.role)) {
-    return jsonError("Unauthorized", 403);
+  if (!session?.user || !isSuperAdmin(session.user.role)) {
+    return jsonError("Only a Super Admin can modify platform settings and SEO metadata.", 403);
   }
 
   let body: { key?: "site_config" | "page_metadata"; value?: unknown } & Record<string, unknown>;

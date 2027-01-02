@@ -38,6 +38,7 @@ interface SiteSettingsState {
   notifyOnEnquiry: boolean;
   notifyOnNewsletter: boolean;
   enforceStrongPasswords: boolean;
+  maintenanceMode?: boolean;
   sessionTimeoutHours: number;
 }
 
@@ -91,9 +92,12 @@ export default function DashboardSettingsPage() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ id: planId, priceAmount: Number(editingPrice[planId]) }),
     });
+    const json = await res.json().catch(() => ({}));
     if (res.ok) {
       setSavedNotice("Pricing plan updated in PostgreSQL and live on /pricing.");
       load();
+    } else {
+      setSavedNotice(json.error || "Unable to update pricing plan.");
     }
   }
 
@@ -107,9 +111,12 @@ export default function DashboardSettingsPage() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ key: "site_config", value: siteConfig }),
     });
+    const json = await res.json().catch(() => ({}));
     setSavingConfig(false);
     if (res.ok) {
       setSavedNotice("Website, contact, social, SEO & security settings saved cleanly to PostgreSQL.");
+    } else {
+      setSavedNotice(json.error || "Unable to save settings.");
     }
   }
 
@@ -303,6 +310,16 @@ export default function DashboardSettingsPage() {
                 }
               />
               Enforce Strong Password Policy
+            </label>
+            <label className="inline-flex items-center gap-2 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={Boolean(siteConfig.maintenanceMode)}
+                onChange={(e) =>
+                  setSiteConfig({ ...siteConfig, maintenanceMode: e.target.checked })
+                }
+              />
+              Maintenance Mode (Policy Flag)
             </label>
           </div>
         </form>

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db/prisma";
 import { auth } from "@/lib/auth";
-import { isAdminRole, writeAuditLog } from "@/lib/auth/permissions";
+import { isSuperAdmin, writeAuditLog } from "@/lib/auth/permissions";
 import { pricingUpdateSchema } from "@/lib/validations/schemas";
 import { jsonError } from "@/lib/security/rate-limit";
 
@@ -14,8 +14,8 @@ export async function GET() {
 
 export async function PATCH(request: NextRequest) {
   const session = await auth();
-  if (!session?.user || !isAdminRole(session.user.role)) {
-    return jsonError("Only admins can modify pricing plans.", 403);
+  if (!session?.user || !isSuperAdmin(session.user.role)) {
+    return jsonError("Only Super Admins can modify pricing plans.", 403);
   }
 
   let body: { id?: string } & Record<string, unknown>;

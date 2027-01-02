@@ -98,8 +98,10 @@ test.describe("Enterprise Security, Admin Control Center & End-to-End Audit", ()
     await expect(page.getByRole("alert")).toBeVisible({ timeout: 10_000 });
 
     // 4. Valid authentication into Dashboard
-    await page.fill("#login-email", "superadmin@tillu.co.uk");
-    await page.fill("#login-password", "TilluDemo!2026");
+    const testPass = process.env.TEST_DEMO_PASSWORD || process.env.SEED_DEFAULT_PASSWORD || "";
+    expect(testPass, "Set TEST_DEMO_PASSWORD or SEED_DEFAULT_PASSWORD").toBeTruthy();
+    await page.fill("#login-email", process.env.SEED_SUPER_ADMIN_EMAIL || "superadmin@tillu.co.uk");
+    await page.fill("#login-password", testPass);
     await page.getByRole("button", { name: /^Sign In$/i }).click();
     await page.waitForURL((url) => url.pathname === "/events" || url.pathname === "/dashboard");
 
@@ -119,8 +121,8 @@ test.describe("Enterprise Security, Admin Control Center & End-to-End Audit", ()
     const slug = `e2e-blog-${Date.now()}`;
 
     await page.goto("/login");
-    await page.fill("#login-email", "superadmin@tillu.co.uk");
-    await page.fill("#login-password", "TilluDemo!2026");
+    await page.fill("#login-email", process.env.SEED_SUPER_ADMIN_EMAIL || "superadmin@tillu.co.uk");
+    await page.fill("#login-password", process.env.TEST_DEMO_PASSWORD || process.env.SEED_DEFAULT_PASSWORD || "");
     await page.getByRole("button", { name: /^Sign In$/i }).click();
     await page.waitForURL((url) => url.pathname !== "/login");
 
@@ -230,8 +232,8 @@ test.describe("Enterprise Security, Admin Control Center & End-to-End Audit", ()
     }
 
     await page.goto("/login");
-    await page.fill("#login-email", "superadmin@tillu.co.uk");
-    await page.fill("#login-password", "TilluDemo!2026");
+    await page.fill("#login-email", process.env.SEED_SUPER_ADMIN_EMAIL || "superadmin@tillu.co.uk");
+    await page.fill("#login-password", process.env.TEST_DEMO_PASSWORD || process.env.SEED_DEFAULT_PASSWORD || "");
     await page.getByRole("button", { name: /^Sign In$/i }).click();
     await page.waitForURL((url) => url.pathname !== "/login");
 
@@ -245,8 +247,8 @@ test.describe("Enterprise Security, Admin Control Center & End-to-End Audit", ()
     page,
   }) => {
     await page.goto("/login");
-    await page.fill("#login-email", "attendee@tillu.co.uk");
-    await page.fill("#login-password", "TilluDemo!2026");
+    await page.fill("#login-email", process.env.SEED_ATTENDEE_EMAIL || "attendee@tillu.co.uk");
+    await page.fill("#login-password", process.env.TEST_DEMO_PASSWORD || process.env.SEED_DEFAULT_PASSWORD || "");
     await page.getByRole("button", { name: /^Sign In$/i }).click();
     await page.waitForURL((url) => url.pathname !== "/login");
 

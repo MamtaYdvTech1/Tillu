@@ -24,11 +24,22 @@ export async function GET() {
       database: dbConnected,
       dbLatencyMs,
       integrations: {
-        email: getEmailProviderStatus(),
-        stripe: getStripeConfigReport(),
-        livekit: getLiveKitStatus(),
-        s3: getS3Status(),
-        recaptcha: getRecaptchaStatus(),
+        email: {
+          configured: getEmailProviderStatus().configured,
+        },
+        stripe: {
+          configured: getStripeConfigReport().configured,
+          webhookConfigured: getStripeConfigReport().webhookConfigured,
+        },
+        livekit: {
+          configured: getLiveKitStatus().configured,
+        },
+        s3: {
+          configured: getS3Status().configured,
+        },
+        recaptcha: {
+          configured: getRecaptchaStatus().configured,
+        },
       },
       timestamp: new Date().toISOString(),
     },

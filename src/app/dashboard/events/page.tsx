@@ -40,6 +40,7 @@ export default function DashboardEventsPage() {
   const [typeFilter, setTypeFilter] = useState("ALL");
   const [showCreate, setShowCreate] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
   // Create / Edit form state
@@ -159,11 +160,14 @@ export default function DashboardEventsPage() {
   }
 
   async function handleDelete(id: string, eventTitle: string) {
-    if (!confirm(`Archive / cancel "${eventTitle}"?`)) return;
+    setConfirmDeleteId(null);
     const res = await fetch(`/api/events/${id}`, { method: "DELETE" });
     if (res.ok) {
       setFeedback({ type: "success", text: `Event "${eventTitle}" removed.` });
       loadEvents();
+    } else {
+      const json = await res.json().catch(() => ({}));
+      setFeedback({ type: "error", text: json.error || `Unable to remove "${eventTitle}".` });
     }
   }
 
@@ -489,14 +493,33 @@ export default function DashboardEventsPage() {
                       >
                         Venue <ExternalLink className="h-3 w-3" />
                       </Link>
-                      <button
-                        type="button"
-                        onClick={() => handleDelete(ev.id, ev.title)}
-                        aria-label={`Delete ${ev.title}`}
-                        className="inline-flex items-center justify-center rounded-lg border border-red-200 p-1.5 text-red-600 hover:bg-red-50 cursor-pointer"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </button>
+                      {confirmDeleteId === ev.id ? (
+                        <span className="inline-flex items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() => handleDelete(ev.id, ev.title)}
+                            className="rounded-lg bg-red-600 px-2.5 py-1 text-[11px] font-bold text-white cursor-pointer"
+                          >
+                            Confirm
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setConfirmDeleteId(null)}
+                            className="rounded-lg border px-2 py-1 text-[11px] font-semibold adm-btn-outline cursor-pointer"
+                          >
+                            Cancel
+                          </button>
+                        </span>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDeleteId(ev.id)}
+                          aria-label={`Delete ${ev.title}`}
+                          className="inline-flex items-center justify-center rounded-lg border border-red-200 p-1.5 text-red-600 hover:bg-red-50 cursor-pointer"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      )}
                     </div>
                   </td>
                 </tr>

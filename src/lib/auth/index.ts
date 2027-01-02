@@ -34,6 +34,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         httpOnly: true,
         sameSite: "lax",
         path: "/",
+        secure: process.env.NODE_ENV === "production",
       },
     },
   },
@@ -110,10 +111,37 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         token.sub = user.id;
         token.role = user.role;
         token.roleLabel = user.roleLabel;
+        token.revoked = false;
+        return token;
       }
+
+      if (token.sub && typeof process !== "undefined" && process.env.DATABASE_URL) {
+        try {
+          const liveUser = await prisma.user.findUnique({
+            where: { id: token.sub },
+            select: {
+              isActive: true,
+              deletedAt: true,
+              role: { select: { name: true, label: true } },
+            },
+          });
+          if (!liveUser || liveUser.deletedAt || !liveUser.isActive) {
+            return null;
+          }
+          token.role = liveUser.role.name;
+          token.roleLabel = liveUser.role.label;
+          token.revoked = false;
+        } catch {
+          // Keep token intact on transient DB hiccup so valid sessions don't randomly drop
+        }
+      }
+
       return token;
     },
     async session({ session, token }) {
+      if (!token || !token.sub || token.revoked) {
+        return { ...session, user: undefined as never };
+      }
       if (session.user && token.sub) {
         session.user.id = token.sub;
         session.user.role = (token.role as RoleName) ?? RoleName.ATTENDEE;

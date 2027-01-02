@@ -1,13 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db/prisma";
 import { auth } from "@/lib/auth";
-import { isAdminRole } from "@/lib/auth/permissions";
+import { isSuperAdmin } from "@/lib/auth/permissions";
 import { jsonError } from "@/lib/security/rate-limit";
 
 export async function GET(request: NextRequest) {
   const session = await auth();
-  if (!session?.user || !isAdminRole(session.user.role)) {
-    return jsonError("Unauthorized", 403);
+  if (!session?.user || !isSuperAdmin(session.user.role)) {
+    return jsonError("Only Super Admins can access full audit logs.", 403);
   }
 
   const { searchParams } = new URL(request.url);

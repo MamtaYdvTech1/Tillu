@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db/prisma";
 import { auth } from "@/lib/auth";
-import { canManageEvents } from "@/lib/auth/permissions";
+import { canManageEvents, isAdminRole } from "@/lib/auth/permissions";
 import { jsonError, sanitizePlainText } from "@/lib/security/rate-limit";
 
 export async function GET(
@@ -26,6 +26,14 @@ export async function POST(
   }
 
   const { id } = await params;
+  const event = await prisma.event.findFirst({ where: { id, deletedAt: null } });
+  if (!event) {
+    return jsonError("Event not found", 404);
+  }
+  if (!isAdminRole(session.user.role) && event.organizerId !== session.user.id) {
+    return jsonError("You can only add speakers to events you organize.", 403);
+  }
+
   let body: {
     name?: string;
     email?: string;

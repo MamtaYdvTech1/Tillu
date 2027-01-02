@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db/prisma";
 import { auth } from "@/lib/auth";
-import { canManageEvents, writeAuditLog } from "@/lib/auth/permissions";
+import { canManageEvents, isAdminRole, writeAuditLog } from "@/lib/auth/permissions";
 import { jsonError, sanitizePlainText } from "@/lib/security/rate-limit";
 import { emitRealtimeEvent } from "@/lib/realtime/emitter";
 
@@ -31,6 +31,14 @@ export async function POST(
   }
 
   const { id } = await params;
+  const event = await prisma.event.findFirst({ where: { id, deletedAt: null } });
+  if (!event) {
+    return jsonError("Event not found", 404);
+  }
+  if (!isAdminRole(session.user.role) && event.organizerId !== session.user.id) {
+    return jsonError("You can only add sessions to events you organize.", 403);
+  }
+
   let body: {
     title?: string;
     description?: string;
@@ -96,6 +104,13 @@ export async function PATCH(
     return jsonError("Unauthorized", 403);
   }
   const { id } = await params;
+  const event = await prisma.event.findFirst({ where: { id, deletedAt: null } });
+  if (!event) {
+    return jsonError("Event not found", 404);
+  }
+  if (!isAdminRole(session.user.role) && event.organizerId !== session.user.id) {
+    return jsonError("You can only modify sessions for events you organize.", 403);
+  }
 
   let body: { sessionId?: string; isLive?: boolean };
   try {
@@ -106,6 +121,13 @@ export async function PATCH(
 
   if (!body.sessionId) {
     return jsonError("sessionId is required", 400);
+  }
+
+  const targetSession = await prisma.eventSession.findFirst({
+    where: { id: body.sessionId, eventId: id },
+  });
+  if (!targetSession) {
+    return jsonError("Session not found for this event", 404);
   }
 
   const updated = await prisma.eventSession.update({

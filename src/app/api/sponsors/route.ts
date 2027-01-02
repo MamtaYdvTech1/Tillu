@@ -4,7 +4,7 @@ import { prisma } from "@/lib/db/prisma";
 import { auth } from "@/lib/auth";
 import { isAdminRole, writeAuditLog } from "@/lib/auth/permissions";
 import { sponsorSchema } from "@/lib/validations/schemas";
-import { jsonError, sanitizePlainText } from "@/lib/security/rate-limit";
+import { checkRateLimit, getClientIp, jsonError, sanitizePlainText } from "@/lib/security/rate-limit";
 
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
@@ -87,7 +87,20 @@ export async function PATCH(request: NextRequest) {
 
   if (!body.id) return jsonError("Sponsor id required", 400);
 
+  const existingSponsor = await prisma.sponsor.findFirst({
+    where: { id: body.id, deletedAt: null },
+    include: { event: { select: { organizerId: true } } },
+  });
+  if (!existingSponsor) {
+    return jsonError("Sponsor not found", 404);
+  }
+
   if (body.trackClick) {
+    const ip = getClientIp(request);
+    const rl = checkRateLimit(`sponsor:click:${ip}:${body.id}`, 30, 60_000);
+    if (!rl.allowed) {
+      return jsonError("Too many requests", 429);
+    }
     const updated = await prisma.sponsor.update({
       where: { id: body.id },
       data: { clicks: { increment: 1 } },
@@ -99,7 +112,14 @@ export async function PATCH(request: NextRequest) {
     return jsonError("Unauthorized", 403);
   }
 
-  if (!body.status) return jsonError("Status required", 400);
+  if (
+    !isAdminRole(session.user.role) &&
+    existingSponsor.event.organizerId !== session.user.id
+  ) {
+    return jsonError("You can only manage sponsors for events you organize.", 403);
+  }
+
+  if (!body.status || !(body.status in ApprovalStatus)) return jsonError("Valid status required", 400);
 
   const updated = await prisma.sponsor.update({
     where: { id: body.id },

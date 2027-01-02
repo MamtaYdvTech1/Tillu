@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db/prisma";
 import { auth } from "@/lib/auth";
-import { jsonError, sanitizePlainText } from "@/lib/security/rate-limit";
+import { checkRateLimit, getClientIp, jsonError, sanitizePlainText } from "@/lib/security/rate-limit";
 
 export async function POST(
   request: NextRequest,
@@ -9,6 +9,17 @@ export async function POST(
 ) {
   const session = await auth();
   const { id } = await params;
+
+  const ip = getClientIp(request);
+  const rl = checkRateLimit(`exhibitor:interact:${ip}:${id}`, 45, 60_000);
+  if (!rl.allowed) {
+    return jsonError("Too many requests. Please slow down.", 429);
+  }
+
+  const exhibitor = await prisma.exhibitor.findFirst({ where: { id, deletedAt: null } });
+  if (!exhibitor) {
+    return jsonError("Exhibitor not found", 404);
+  }
 
   let body: {
     action?: "VISIT" | "BROCHURE_DOWNLOAD" | "LEAD_CAPTURE";
