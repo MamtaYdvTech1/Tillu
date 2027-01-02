@@ -226,17 +226,21 @@ export function DashboardOverviewClient() {
             return (
               <motion.div
                 key={card.label}
-                initial={{ opacity: 0.9, y: 6 }}
+                initial={{ opacity: 0.9, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.25, delay: idx * 0.03 }}
-                whileHover={{ y: -3 }}
-                className="rounded-2xl border border-[#E7E1F0] bg-white p-5 shadow-xs transition-shadow hover:shadow-md"
+                transition={{ duration: 0.28, delay: idx * 0.035, ease: [0.22, 1, 0.36, 1] }}
+                whileHover={{ y: -4 }}
+                className="group relative overflow-hidden rounded-2xl border border-[#E7E1F0] bg-white p-5 shadow-xs transition-all hover:shadow-md"
               >
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-[#54238A] via-[#C9A7FF] to-[#D8B978] opacity-65 transition-opacity group-hover:opacity-100"
+                />
                 <div className="flex items-center justify-between gap-2">
                   <p className="text-xs font-semibold uppercase tracking-wider text-[#5B5866]">
                     {card.label}
                   </p>
-                  <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F5ECFF] text-[#351064]">
+                  <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F5ECFF] text-[#351064] transition-transform duration-200 group-hover:scale-110 group-hover:rotate-3">
                     <Icon className="h-4 w-4" aria-hidden="true" />
                   </span>
                 </div>
@@ -308,13 +312,19 @@ export function DashboardOverviewClient() {
                         title={`${d.date}: ${d.pageViews} views, ${d.visitors} visitors`}
                       >
                         <div className="flex w-full items-end justify-center gap-0.5">
-                          <div
-                            style={{ height: `${viewH}px` }}
-                            className="w-2.5 rounded-t bg-[#54238A] transition-opacity group-hover:opacity-85"
+                          <motion.div
+                            initial={{ scaleY: 0.35 }}
+                            animate={{ scaleY: 1 }}
+                            transition={{ duration: 0.4, delay: Math.min(idx * 0.02, 0.35), ease: [0.22, 1, 0.36, 1] }}
+                            style={{ height: `${viewH}px`, transformOrigin: "bottom" }}
+                            className="w-2.5 rounded-t bg-gradient-to-t from-[#351064] to-[#7C3AED] transition-transform duration-150 group-hover:scale-x-110 group-hover:brightness-110"
                           />
-                          <div
-                            style={{ height: `${visH}px` }}
-                            className="w-2 rounded-t bg-[#D8B978] transition-opacity group-hover:opacity-85"
+                          <motion.div
+                            initial={{ scaleY: 0.35 }}
+                            animate={{ scaleY: 1 }}
+                            transition={{ duration: 0.4, delay: Math.min(idx * 0.02 + 0.05, 0.4), ease: [0.22, 1, 0.36, 1] }}
+                            style={{ height: `${visH}px`, transformOrigin: "bottom" }}
+                            className="w-2 rounded-t bg-gradient-to-t from-[#AA874B] to-[#F0DCA9] transition-transform duration-150 group-hover:scale-x-110"
                           />
                         </div>
                         <span className="text-[9px] text-[#5B5866]">
@@ -360,8 +370,10 @@ export function DashboardOverviewClient() {
                         <span className="shrink-0 font-bold text-[#54238A]">{p.views}</span>
                       </div>
                       <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-[#F3EAFF]">
-                        <div
-                          style={{ width: `${pct}%` }}
+                        <motion.div
+                          initial={{ width: 0 }}
+                          animate={{ width: `${pct}%` }}
+                          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
                           className="h-full rounded-full bg-gradient-to-r from-[#54238A] to-[#D8B978]"
                         />
                       </div>

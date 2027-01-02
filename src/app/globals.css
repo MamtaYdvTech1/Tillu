@@ -995,8 +995,142 @@ html[data-theme="light"] main .tillu-card-cosmic a.text-white {
 }
 
 /* ============================================================================
-   ADMIN DASHBOARD DUAL THEME (Light & Midnight Royal Purple Dark Mode)
+   ADMIN DASHBOARD DUAL THEME & UNIVERSAL HOVER / MOTION SYSTEM
+   (Applied consistently across all 20 /dashboard/* modules in Light & Dark Mode)
    ============================================================================ */
+.tillu-admin-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+
+@keyframes tilluAdminGridDrift {
+  0% {
+    background-position: 0 0;
+  }
+  100% {
+    background-position: 48px 48px;
+  }
+}
+
+.tillu-admin-grid-drift {
+  animation: tilluAdminGridDrift 24s linear infinite;
+}
+
+.tillu-admin-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.tillu-admin-scroll::-webkit-scrollbar-thumb {
+  background: rgba(84, 35, 138, 0.22);
+  border-radius: 9999px;
+}
+
+html[data-theme="dark"] .tillu-admin-scroll::-webkit-scrollbar-thumb {
+  background: rgba(216, 185, 120, 0.28);
+}
+
+.tillu-sidebar-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 22%, rgba(255, 255, 255, 0.24) 50%, transparent 78%);
+  transform: translateX(-125%);
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.tillu-sidebar-link:hover::after {
+  transform: translateX(125%);
+}
+
+/* Smooth hover elevation & border illumination across all Admin section panels/cards */
+.tillu-dashboard-shell main .rounded-2xl.border {
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.24s ease;
+}
+
+.tillu-dashboard-shell main .rounded-2xl.border:hover {
+  transform: translateY(-2px);
+  border-color: rgba(84, 35, 138, 0.32);
+  box-shadow: 0 14px 32px -14px rgba(53, 16, 100, 0.16);
+}
+
+.tillu-dashboard-shell main .rounded-xl.border {
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.22s ease,
+    background-color 0.22s ease,
+    box-shadow 0.22s ease;
+}
+
+.tillu-dashboard-shell main a.rounded-xl.border:hover {
+  transform: translateX(3px);
+  border-color: rgba(84, 35, 138, 0.32);
+  box-shadow: 0 8px 20px -12px rgba(53, 16, 100, 0.16);
+}
+
+.tillu-dashboard-shell main tbody tr {
+  transition: background-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.tillu-dashboard-shell main tbody tr:hover {
+  background-color: rgba(243, 234, 255, 0.58);
+}
+
+.tillu-dashboard-shell main button,
+.tillu-dashboard-shell main a.rounded-full,
+.tillu-dashboard-shell main a.rounded-lg,
+.tillu-dashboard-shell main a.rounded-xl {
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    color 0.2s ease,
+    opacity 0.2s ease;
+}
+
+/* Primary Royal Purple CTA buttons in Light Mode */
+.tillu-dashboard-shell main :is(button, a).bg-\[\#351064\],
+.tillu-dashboard-shell main :is(button, a).bg-\[\#20043E\] {
+  background: linear-gradient(125deg, #351064 0%, #54238a 100%);
+  color: #ffffff;
+  box-shadow: 0 8px 20px -10px rgba(53, 16, 100, 0.55);
+}
+
+.tillu-dashboard-shell main :is(button, a).bg-\[\#351064\]:not(:disabled):hover,
+.tillu-dashboard-shell main :is(button, a).bg-\[\#20043E\]:not(:disabled):hover {
+  background: linear-gradient(125deg, #24084a 0%, #3d1273 100%);
+  color: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: 0 12px 26px -10px rgba(53, 16, 100, 0.65);
+}
+
+.tillu-dashboard-shell main button:not(:disabled):hover,
+.tillu-dashboard-shell main a.rounded-full:hover,
+.tillu-dashboard-shell main a.rounded-lg:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 18px -10px rgba(53, 16, 100, 0.3);
+}
+
+.tillu-dashboard-shell main button:not(:disabled):active,
+.tillu-dashboard-shell main a.rounded-full:active,
+.tillu-dashboard-shell main a.rounded-lg:active {
+  transform: scale(0.98);
+}
+
+.tillu-dashboard-shell main input,
+.tillu-dashboard-shell main select,
+.tillu-dashboard-shell main textarea {
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.tillu-dashboard-shell main input:focus,
+.tillu-dashboard-shell main select:focus,
+.tillu-dashboard-shell main textarea:focus {
+  outline: none;
+  border-color: #54238a;
+  box-shadow: 0 0 0 3px rgba(84, 35, 138, 0.14);
+}
+
 html[data-theme="dark"] .tillu-dashboard-shell {
   background-color: #08091f;
   color: #f7f4fc;
@@ -1016,9 +1150,19 @@ html[data-theme="dark"] .tillu-dashboard-shell .border-\[\#DFD6EE\] {
 
 html[data-theme="dark"] .tillu-dashboard-shell main .bg-white,
 html[data-theme="dark"] .tillu-dashboard-shell aside .bg-\[\#F8F7FA\] {
-  background: linear-gradient(155deg, rgba(255, 255, 255, 0.035) 0%, rgba(33, 11, 66, 0.65) 100%);
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.04) 0%, rgba(33, 11, 66, 0.68) 100%);
   border-color: rgba(216, 185, 120, 0.2);
   color: #f7f4fc;
+}
+
+html[data-theme="dark"] .tillu-dashboard-shell main .rounded-2xl.border:hover {
+  border-color: rgba(216, 185, 120, 0.45);
+  box-shadow: 0 18px 42px -18px rgba(216, 185, 120, 0.24), 0 0 0 1px rgba(216, 185, 120, 0.14);
+}
+
+html[data-theme="dark"] .tillu-dashboard-shell main a.rounded-xl.border:hover {
+  border-color: rgba(216, 185, 120, 0.42);
+  background-color: rgba(50, 16, 94, 0.55);
 }
 
 html[data-theme="dark"] .tillu-dashboard-shell main .bg-\[\#F8F7FA\],
@@ -1029,6 +1173,10 @@ html[data-theme="dark"] .tillu-dashboard-shell main thead tr {
 
 html[data-theme="dark"] .tillu-dashboard-shell main tbody tr {
   border-color: rgba(187, 166, 239, 0.14);
+}
+
+html[data-theme="dark"] .tillu-dashboard-shell main tbody tr:hover {
+  background-color: rgba(84, 35, 138, 0.28);
 }
 
 html[data-theme="dark"] .tillu-dashboard-shell h1,
@@ -1063,10 +1211,115 @@ html[data-theme="dark"] .tillu-dashboard-shell header span.rounded-full {
 }
 
 html[data-theme="dark"] .tillu-dashboard-shell aside button,
-html[data-theme="dark"] .tillu-dashboard-shell main a.border-\[\#DFD6EE\] {
-  background-color: rgba(33, 11, 66, 0.65);
-  border-color: rgba(216, 185, 120, 0.32);
+html[data-theme="dark"] .tillu-dashboard-shell main :is(button, a).border-\[\#DFD6EE\],
+html[data-theme="dark"] .tillu-dashboard-shell main :is(button, a).border-\[\#E7E1F0\],
+html[data-theme="dark"] .tillu-dashboard-shell main :is(button, a).bg-white,
+html[data-theme="dark"] .tillu-dashboard-shell main :is(button, a).bg-\[\#F8F7FA\] {
+  background: rgba(33, 11, 66, 0.78);
+  border-color: rgba(216, 185, 120, 0.36);
   color: #f0dca9;
+}
+
+html[data-theme="dark"] .tillu-dashboard-shell aside button:hover,
+html[data-theme="dark"] .tillu-dashboard-shell main :is(button, a).border-\[\#DFD6EE\]:not(:disabled):hover,
+html[data-theme="dark"] .tillu-dashboard-shell main :is(button, a).border-\[\#E7E1F0\]:not(:disabled):hover,
+html[data-theme="dark"] .tillu-dashboard-shell main :is(button, a).bg-white:not(:disabled):hover,
+html[data-theme="dark"] .tillu-dashboard-shell main :is(button, a).bg-\[\#F8F7FA\]:not(:disabled):hover {
+  background: rgba(84, 35, 138, 0.78);
+  border-color: rgba(240, 220, 169, 0.65);
+  color: #ffffff;
+  box-shadow: 0 10px 22px -10px rgba(216, 185, 120, 0.38);
+}
+
+/* Dark Mode Primary Action Buttons -> Luxury Champagne Gold with Dark Obsidian Text */
+html[data-theme="dark"] .tillu-dashboard-shell main :is(button, a).bg-\[\#351064\],
+html[data-theme="dark"] .tillu-dashboard-shell main :is(button, a).bg-\[\#20043E\] {
+  background: linear-gradient(118deg, #aa874b 0%, #d8b978 52%, #f0dca9 100%);
+  border-color: rgba(240, 220, 169, 0.6);
+  color: #08091f !important;
+  box-shadow: 0 10px 24px -10px rgba(216, 185, 120, 0.55);
+}
+
+html[data-theme="dark"] .tillu-dashboard-shell main :is(button, a).bg-\[\#351064\] *,
+html[data-theme="dark"] .tillu-dashboard-shell main :is(button, a).bg-\[\#20043E\] * {
+  color: #08091f !important;
+}
+
+html[data-theme="dark"] .tillu-dashboard-shell main :is(button, a).bg-\[\#351064\]:not(:disabled):hover,
+html[data-theme="dark"] .tillu-dashboard-shell main :is(button, a).bg-\[\#20043E\]:not(:disabled):hover {
+  background: linear-gradient(118deg, #c6a05e 0%, #e7c989 52%, #fff0c2 100%);
+  box-shadow: 0 14px 28px -10px rgba(240, 220, 169, 0.72);
+}
+
+/* Neutralize light hover utility flashes in Dark Mode */
+html[data-theme="dark"] .tillu-dashboard-shell .hover\:bg-\[\#F5ECFF\]:hover,
+html[data-theme="dark"] .tillu-dashboard-shell .hover\:bg-\[\#F8F7FA\]:hover,
+html[data-theme="dark"] .tillu-dashboard-shell .hover\:bg-\[\#FBF9FF\]:hover,
+html[data-theme="dark"] .tillu-dashboard-shell .hover\:bg-\[\#EAD5FF\]\/50:hover {
+  background-color: rgba(84, 35, 138, 0.62) !important;
+  color: #ffffff !important;
+}
+
+/* Dark Mode Status Badges & Semantic Action Pills */
+html[data-theme="dark"] .tillu-dashboard-shell .bg-emerald-50,
+html[data-theme="dark"] .tillu-dashboard-shell .text-emerald-700 {
+  color: #6ee7b7;
+}
+
+html[data-theme="dark"] .tillu-dashboard-shell .bg-emerald-50 {
+  background-color: rgba(16, 185, 129, 0.16);
+  border-color: rgba(52, 211, 153, 0.35);
+}
+
+html[data-theme="dark"] .tillu-dashboard-shell .bg-amber-50,
+html[data-theme="dark"] .tillu-dashboard-shell .bg-\[\#FFF3C4\],
+html[data-theme="dark"] .tillu-dashboard-shell .border-amber-200 {
+  background-color: rgba(245, 158, 11, 0.16);
+  border-color: rgba(251, 191, 36, 0.38);
+  color: #fde68a;
+}
+
+html[data-theme="dark"] .tillu-dashboard-shell .text-amber-800,
+html[data-theme="dark"] .tillu-dashboard-shell .text-amber-900,
+html[data-theme="dark"] .tillu-dashboard-shell .text-\[\#7A5200\] {
+  color: #fde68a;
+}
+
+html[data-theme="dark"] .tillu-dashboard-shell .hover\:bg-amber-50:hover {
+  background-color: rgba(245, 158, 11, 0.28) !important;
+  color: #fef3c7 !important;
+}
+
+html[data-theme="dark"] .tillu-dashboard-shell .bg-red-50,
+html[data-theme="dark"] .tillu-dashboard-shell .border-red-200 {
+  background-color: rgba(244, 63, 94, 0.16);
+  border-color: rgba(251, 113, 133, 0.38);
+  color: #fda4af;
+}
+
+html[data-theme="dark"] .tillu-dashboard-shell .text-red-700 {
+  color: #fda4af;
+}
+
+html[data-theme="dark"] .tillu-dashboard-shell .hover\:bg-red-50:hover {
+  background-color: rgba(244, 63, 94, 0.28) !important;
+  color: #ffe4e6 !important;
+}
+
+html[data-theme="dark"] .tillu-dashboard-shell .bg-slate-100 {
+  background-color: rgba(148, 163, 184, 0.16);
+  border-color: rgba(203, 213, 225, 0.3);
+  color: #e2e8f0;
+}
+
+html[data-theme="dark"] .tillu-dashboard-shell .text-slate-700 {
+  color: #e2e8f0;
+}
+
+html[data-theme="dark"] .tillu-dashboard-shell .bg-\[\#EAD5FF\]\/60 {
+  background-color: rgba(139, 92, 246, 0.22);
+  border-color: rgba(187, 166, 239, 0.38);
+  color: #e9d8fd;
 }
 
 html[data-theme="dark"] .tillu-dashboard-shell aside a[aria-current="page"] {
@@ -1077,13 +1330,37 @@ html[data-theme="dark"] .tillu-dashboard-shell aside a[aria-current="page"] {
 html[data-theme="dark"] .tillu-dashboard-shell main select,
 html[data-theme="dark"] .tillu-dashboard-shell main input,
 html[data-theme="dark"] .tillu-dashboard-shell main textarea {
+  color-scheme: dark;
   background-color: rgba(16, 16, 45, 0.92);
   border-color: rgba(216, 185, 120, 0.28);
   color: #f7f4fc;
 }
 
+html[data-theme="dark"] .tillu-dashboard-shell main input::placeholder,
+html[data-theme="dark"] .tillu-dashboard-shell main textarea::placeholder {
+  color: #9e93bd;
+}
+
+html[data-theme="dark"] .tillu-dashboard-shell main select:focus,
+html[data-theme="dark"] .tillu-dashboard-shell main input:focus,
+html[data-theme="dark"] .tillu-dashboard-shell main textarea:focus {
+  border-color: #d8b978;
+  box-shadow: 0 0 0 3px rgba(216, 185, 120, 0.18);
+}
+
 html[data-theme="dark"] .tillu-dashboard-shell main .divide-y> :not(:first-child) {
   border-color: rgba(187, 166, 239, 0.14);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tillu-dashboard-shell main .rounded-2xl.border,
+  .tillu-dashboard-shell main .rounded-xl.border,
+  .tillu-dashboard-shell main button,
+  .tillu-dashboard-shell main a.rounded-full,
+  .tillu-sidebar-link::after {
+    transition: none !important;
+    transform: none !important;
+  }
 }
 
 /* ============================================================================

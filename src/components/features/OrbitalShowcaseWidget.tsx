@@ -129,14 +129,16 @@ export function OrbitalShowcaseWidget() {
             transform="rotate(-26 180 180)"
             fill="none"
             stroke="url(#orb-gold-trail)"
-            strokeWidth="1.4"
+            strokeWidth="1.5"
           />
+          <circle cx="326" cy="180" r="4" fill="#F0DCA9" />
+          <circle cx="66" cy="272" r="2.8" fill="#F7F4FC" />
         </svg>
 
         <svg
           viewBox="0 0 360 360"
           aria-hidden="true"
-          className="orbital-spin-reverse pointer-events-none absolute inset-0 h-full w-full opacity-75"
+          className="orbital-spin-reverse pointer-events-none absolute inset-0 h-full w-full opacity-80"
         >
           <ellipse
             cx="180"
@@ -146,9 +148,12 @@ export function OrbitalShowcaseWidget() {
             transform="rotate(32 180 180)"
             fill="none"
             stroke="#BBA6EF"
-            strokeOpacity="0.32"
-            strokeWidth="1.15"
+            strokeOpacity="0.42"
+            strokeWidth="1.2"
+            strokeDasharray="5 6"
           />
+          <circle cx="298" cy="112" r="3.5" fill="#BBA6EF" />
+          <circle cx="82" cy="252" r="3.5" fill="#D8B978" />
         </svg>
 
         {/* Outer Orbit Ring (Clockwise 360° continuous rotation) */}

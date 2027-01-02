@@ -3,7 +3,10 @@ import { describe, expect, it, afterAll } from "vitest";
 import { PrismaClient, PlanDeploymentType } from "@prisma/client";
 import crypto from "node:crypto";
 
-const prisma = new PrismaClient();
+const testDbUrl = process.env.TEST_DATABASE_URL || process.env.DATABASE_URL;
+const prisma = new PrismaClient(
+  testDbUrl ? { datasources: { db: { url: testDbUrl } } } : undefined
+);
 const testSuffix = Date.now().toString();
 
 describe("PostgreSQL Relational Integrity & Seed Verification", () => {

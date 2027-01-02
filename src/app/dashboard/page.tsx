@@ -137,13 +137,17 @@ export default async function DashboardOverviewPage() {
           return (
             <div
               key={kpi.label}
-              className="rounded-2xl border border-[#E7E1F0] bg-white p-5 shadow-xs"
+              className="group relative overflow-hidden rounded-2xl border border-[#E7E1F0] bg-white p-5 shadow-xs transition-all duration-200 hover:-translate-y-1 hover:shadow-md"
             >
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-[#351064] via-[#8060C9] to-[#D8B978] opacity-55 transition-opacity group-hover:opacity-100"
+              />
               <div className="flex items-center justify-between">
                 <p className="text-xs font-semibold uppercase tracking-wider text-[#5B5866]">
                   {kpi.label}
                 </p>
-                <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#F5ECFF] text-[#351064]">
+                <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#F5ECFF] text-[#351064] transition-transform duration-200 group-hover:scale-110 group-hover:rotate-3">
                   <Icon className="h-4 w-4" aria-hidden="true" />
                 </span>
               </div>
@@ -215,10 +219,10 @@ export default async function DashboardOverviewPage() {
             <div className="mt-4 space-y-3">
               <Link
                 href="/dashboard/demo-requests"
-                className="flex items-center justify-between rounded-xl border border-[#EFEBF5] p-3.5 hover:bg-[#F8F7FA]"
+                className="group flex items-center justify-between rounded-xl border border-[#EFEBF5] p-3.5 transition-all hover:bg-[#F8F7FA]"
               >
                 <div className="flex items-center gap-3">
-                  <Users className="h-4 w-4 text-[#351064]" aria-hidden="true" />
+                  <Users className="h-4 w-4 text-[#351064] transition-transform group-hover:scale-110" aria-hidden="true" />
                   <span className="text-sm font-medium text-[#20043E]">
                     New Demo Requests
                   </span>
@@ -229,27 +233,27 @@ export default async function DashboardOverviewPage() {
               </Link>
               <Link
                 href="/dashboard/exhibitors"
-                className="flex items-center justify-between rounded-xl border border-[#EFEBF5] p-3.5 hover:bg-[#F8F7FA]"
+                className="group flex items-center justify-between rounded-xl border border-[#EFEBF5] p-3.5 transition-all hover:bg-[#F8F7FA]"
               >
                 <div className="flex items-center gap-3">
-                  <Store className="h-4 w-4 text-[#351064]" aria-hidden="true" />
+                  <Store className="h-4 w-4 text-[#351064] transition-transform group-hover:scale-110" aria-hidden="true" />
                   <span className="text-sm font-medium text-[#20043E]">
                     Exhibitor Approvals &amp; Booths
                   </span>
                 </div>
-                <ArrowRight className="h-4 w-4 text-[#5B5866]" aria-hidden="true" />
+                <ArrowRight className="h-4 w-4 text-[#5B5866] transition-transform group-hover:translate-x-1" aria-hidden="true" />
               </Link>
               <Link
                 href="/dashboard/polls"
-                className="flex items-center justify-between rounded-xl border border-[#EFEBF5] p-3.5 hover:bg-[#F8F7FA]"
+                className="group flex items-center justify-between rounded-xl border border-[#EFEBF5] p-3.5 transition-all hover:bg-[#F8F7FA]"
               >
                 <div className="flex items-center gap-3">
-                  <BarChart3 className="h-4 w-4 text-[#351064]" aria-hidden="true" />
+                  <BarChart3 className="h-4 w-4 text-[#351064] transition-transform group-hover:scale-110" aria-hidden="true" />
                   <span className="text-sm font-medium text-[#20043E]">
                     Live Audience Polls
                   </span>
                 </div>
-                <ArrowRight className="h-4 w-4 text-[#5B5866]" aria-hidden="true" />
+                <ArrowRight className="h-4 w-4 text-[#5B5866] transition-transform group-hover:translate-x-1" aria-hidden="true" />
               </Link>
             </div>
           </div>

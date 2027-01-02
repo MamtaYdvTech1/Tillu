@@ -3,7 +3,10 @@ import { afterAll, describe, expect, it } from "vitest";
 import { PrismaClient } from "@prisma/client";
 import crypto from "node:crypto";
 
-const prisma = new PrismaClient();
+const testDbUrl = process.env.TEST_DATABASE_URL || process.env.DATABASE_URL;
+const prisma = new PrismaClient(
+  testDbUrl ? { datasources: { db: { url: testDbUrl } } } : undefined
+);
 const runId = Date.now().toString();
 const cleanupSlugs: string[] = [];
 const cleanupContactIds: string[] = [];
